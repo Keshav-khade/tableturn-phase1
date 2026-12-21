@@ -61,7 +61,7 @@ Core ordering, billing and kitchen workflows will remain prioritised.
 
 ### Revised Effort Estimate
 
-Preliminary estimate: 10–14 person-days.
+**Preliminary estimate: 10–14 person-days.**
 
 This includes development, payment integration, refund handling, collection payment recording, kitchen reporting and testing.
 
