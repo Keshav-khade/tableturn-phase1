@@ -1,6 +1,6 @@
 # Decision Log – TableTurn
 
-## Decision: Captain Confirmation for Table Orders
+## Decision 1: Captain Confirmation for Table Orders
 
 **Decision Date:** 17 December 2026
 
@@ -20,15 +20,13 @@ This rule was agreed to prevent prank orders from being sent from empty tables, 
 
 Agreed by Mr. R. Venkatesan and Divya on 17 December 2026.
 
+---
 
-
-
-
-## Decision: Pongal Special Thali Advance Booking
+## Decision 2: Pongal Special Thali Advance Booking
 
 **Decision Date:** 21 December 2026
 
-**Status:** Client assumptions confirmed – January release assessment pending.
+**Decision Status:** Client assumptions confirmed – January release commitment pending.
 
 ### Agreed Assumptions
 
@@ -42,23 +40,44 @@ Agreed by Mr. R. Venkatesan and Divya on 17 December 2026.
 8. The Captain will record the remaining payment in the system.
 9. The kitchen dashboard will show the number of thalis required for each collection hour.
 
+### Required System Changes
+
+- Advance booking for Pongal Special Thali.
+- Collection date and time selection.
+- 50% advance payment processing.
+- Remaining payment recording at collection.
+- Cancellation and full advance refund handling.
+- Hourly kitchen preparation count.
+
 ### Proposed Release Impact
 
-The following items are proposed for deferral, subject to confirmation against the existing committed scope:
+The following lower-priority items are proposed for deferral, subject to confirmation against the existing committed scope:
 
-- Advanced group-wise daily reporting.
-- Menu import report enhancements.
-- Non-critical dashboard UI improvements.
+1. Advanced group-wise daily reporting.
+2. Menu import report enhancements.
+3. Non-critical dashboard UI improvements.
 
 Core ordering, billing and kitchen workflows will remain prioritised.
 
 ### Revised Effort Estimate
 
-Preliminary estimate: **10–14 person-days**, subject to technical validation and team capacity.
+Preliminary estimate: 10–14 person-days.
+
+This includes development, payment integration, refund handling, collection payment recording, kitchen reporting and testing.
+
+Final effort and schedule are subject to technical validation and team capacity.
 
 ### Risks
 
-- Accurate recording and processing of advance refunds.
-- Payment reconciliation at collection.
-- Avoiding duplicate or incorrect booking records.
-- Accurate hourly kitchen preparation counts.
+1. Payment failures and duplicate transactions.
+2. Incorrect or delayed advance refunds.
+3. Payment reconciliation at collection.
+4. Accuracy of hourly kitchen preparation counts.
+5. Impact on the existing January release schedule.
+
+### Next Steps
+
+- Validate the technical requirements.
+- Confirm the proposed deferred items with the team.
+- Confirm resource availability and January release schedule.
+- Obtain final release commitment before starting implementation.
