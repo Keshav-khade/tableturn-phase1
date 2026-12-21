@@ -66,7 +66,7 @@ Agreed by Mr. R. Venkatesan and Divya on 17 December 2026.
 
 ### Release Allocation
 
-The following release allocation was confirmed based on the additional client decisions:
+The following release allocation was confirmed based on the additional client decisions.
 
 **January Release – Core Functionality**
 
@@ -85,11 +85,37 @@ These items are allocated to the February release to prioritise core ordering, b
 
 ### Preliminary Effort Estimate
 
-**Preliminary estimate:** 10–14 person-days.
+**Preliminary estimate: 10–14 person-days.**
 
-This includes development, payment integration, refund handling, collection payment recording, kitchen reporting and testing.
+The preliminary estimate includes:
 
-Final technical effort confirmation and exact January milestone dates are pending.
+- Development.
+- Payment integration.
+- Advance payment and refund handling.
+- Collection payment recording by the Captain.
+- Kitchen reporting.
+- Testing.
+
+The 10–14 person-day estimate currently covers the agreed 13 January cancellation deadline and full refund policy for eligible cancellations.
+
+**Estimate Status:** Preliminary – final technical validation pending.
+
+The estimate may need to be revised if technical validation identifies additional work, particularly:
+
+1. Payment gateway limitations or additional work required to support refunds.
+2. Additional refund processing or payment reconciliation requirements.
+3. Unidentified integration or testing requirements.
+4. Changes to the agreed booking, payment or cancellation scope.
+
+Any impact on the estimate will be communicated with the reason and revised effort before the estimate is treated as final.
+
+### January Delivery Milestone
+
+**Scope:** Core ordering, billing and kitchen functionality.
+
+**Delivery Date:** Pending team schedule and resource availability confirmation.
+
+A single firm January delivery date is still to be confirmed. The date must be validated against the implementation plan and resource availability before being communicated as a committed milestone.
 
 ### Risks
 
@@ -99,17 +125,29 @@ Final technical effort confirmation and exact January milestone dates are pendin
 4. Accuracy of hourly kitchen preparation counts.
 5. Impact on the existing January release schedule.
 6. Ensuring that cancellations after 13 January are correctly handled without triggering refunds.
+7. Payment gateway or integration limitations that may affect the preliminary effort estimate.
+8. Additional technical requirements identified during validation that may affect delivery effort or schedule.
 
 ### Next Steps
 
-- Validate the technical requirements.
-- Confirm the final technical effort estimate.
-- Confirm resource availability and exact January milestone dates.
+- Validate the technical requirements, including payment and refund workflows.
+- Confirm whether the payment gateway supports the agreed refund process.
+- Finalise the technical effort estimate after validation.
+- Confirm resource availability and the exact January delivery date for core ordering, billing and kitchen functionality.
 - Validate the January and February release allocation with the team.
-- Obtain final release schedule confirmation before implementation.
+- Communicate any estimate or schedule changes, with the reasons, before making the final commitment.
 
 ### Client Confirmation Status
 
 The client requirements covering advance booking, payment collection, cancellation policy and release allocation have been confirmed.
 
-**Pending:** Exact January milestone dates and final technical effort confirmation.
+The following details are explicitly recorded:
+
+- The Captain will collect the remaining 50% payment at pickup and record it in the system.
+- Cancellations on or before 13 January will receive a full refund of the 50% advance payment.
+- Cancellations after 13 January will not receive a refund.
+- The preliminary 10–14 person-day estimate includes the agreed cancellation deadline and refund handling.
+
+**Pending:**
+1. Final technical validation and confirmation of the 10–14 person-day estimate.
+2. A firm single-date January delivery commitment for core ordering, billing and kitchen functionality.
