@@ -26,7 +26,7 @@ Agreed by Mr. R. Venkatesan and Divya on 17 December 2026.
 
 **Decision Date:** 21 December 2026
 
-**Decision Status:** Client assumptions confirmed – January release commitment pending.
+**Decision Status:** Client Requirements Confirmed – Exact January Milestone Dates and Final Technical Effort Confirmation Pending.
 
 ### Agreed Assumptions
 
@@ -34,38 +34,62 @@ Agreed by Mr. R. Venkatesan and Divya on 17 December 2026.
 2. Collection will take place on 14 January.
 3. Collection slots will be hourly: 10 AM, 11 AM, 12 PM and 1 PM.
 4. No fixed capacity limit will be applied to collection slots.
-5. Customers can cancel until 13 January.
-6. Cancelled orders will receive a full refund of the 50% advance payment.
-7. The remaining 50% payment will be collected at the time of collection.
-8. The Captain will record the remaining payment in the system.
-9. The kitchen dashboard will show the number of thalis required for each collection hour.
+5. Customers can cancel their advance bookings until 13 January.
+6. Cancellations made on or before 13 January will receive a full refund of the 50% advance payment.
+7. Cancellations made after 13 January will not be eligible for a refund.
+8. Customers will pay 50% of the total amount as an advance during booking.
+9. The remaining 50% payment must be collected by the Captain at the time of pickup.
+10. The Captain must record the remaining payment in the system.
+11. The kitchen dashboard will show the number of thalis required for each collection hour.
 
 ### Required System Changes
 
 - Advance booking for Pongal Special Thali.
 - Collection date and time selection.
 - 50% advance payment processing.
-- Remaining payment recording at collection.
-- Cancellation and full advance refund handling.
+- Remaining 50% payment collection at pickup.
+- Captain functionality to record the remaining payment in the system.
+- Cancellation and full advance refund handling according to the agreed deadline.
 - Hourly kitchen preparation count.
 
-### Proposed Release Impact
+### Payment and Cancellation Policy
 
-The following lower-priority items are proposed for deferral, subject to confirmation against the existing committed scope:
+| Scenario | Agreed Policy |
+|---|---|
+| Advance payment | 50% during booking |
+| Remaining payment | 50% at pickup |
+| Payment collection responsibility | Captain |
+| Payment recording | Captain records payment in the system |
+| Cancellation deadline | 13 January |
+| Cancellation on or before 13 January | Full refund of 50% advance |
+| Cancellation after 13 January | No refund |
+
+### Release Allocation
+
+The following release allocation was confirmed based on the additional client decisions:
+
+**January Release – Core Functionality**
+
+- Core ordering workflows.
+- Billing functionality.
+- Kitchen workflows.
+- Pongal Special Thali advance booking and associated payment, cancellation and kitchen requirements, subject to final technical validation and milestone confirmation.
+
+**February Release – Deferred Enhancements**
 
 1. Advanced group-wise daily reporting.
 2. Menu import report enhancements.
 3. Non-critical dashboard UI improvements.
 
-Core ordering, billing and kitchen workflows will remain prioritised.
+These items are allocated to the February release to prioritise core ordering, billing and kitchen functionality in January.
 
-### Revised Effort Estimate
+### Preliminary Effort Estimate
 
-**Preliminary estimate: 10–14 person-days.**
+**Preliminary estimate:** 10–14 person-days.
 
 This includes development, payment integration, refund handling, collection payment recording, kitchen reporting and testing.
 
-Final effort and schedule are subject to technical validation and team capacity.
+Final technical effort confirmation and exact January milestone dates are pending.
 
 ### Risks
 
@@ -74,10 +98,18 @@ Final effort and schedule are subject to technical validation and team capacity.
 3. Payment reconciliation at collection.
 4. Accuracy of hourly kitchen preparation counts.
 5. Impact on the existing January release schedule.
+6. Ensuring that cancellations after 13 January are correctly handled without triggering refunds.
 
 ### Next Steps
 
 - Validate the technical requirements.
-- Confirm the proposed deferred items with the team.
-- Confirm resource availability and January release schedule.
-- Obtain final release commitment before starting implementation.
+- Confirm the final technical effort estimate.
+- Confirm resource availability and exact January milestone dates.
+- Validate the January and February release allocation with the team.
+- Obtain final release schedule confirmation before implementation.
+
+### Client Confirmation Status
+
+The client requirements covering advance booking, payment collection, cancellation policy and release allocation have been confirmed.
+
+**Pending:** Exact January milestone dates and final technical effort confirmation.
