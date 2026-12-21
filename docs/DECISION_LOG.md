@@ -26,17 +26,17 @@ Agreed by Mr. R. Venkatesan and Divya on 17 December 2026.
 
 **Decision Date:** 21 December 2026
 
-**Decision Status:** Client Requirements Confirmed – Exact January Milestone Dates and Final Technical Effort Confirmation Pending.
+**Decision Status:** Confirmed and Accepted by Client – Divya
 
 ### Agreed Assumptions
 
-1. Advance bookings will open from 2 January.
-2. Collection will take place on 14 January.
+1. Advance bookings will open from 2 January 2027.
+2. Collection will take place on 14 January 2027.
 3. Collection slots will be hourly: 10 AM, 11 AM, 12 PM and 1 PM.
 4. No fixed capacity limit will be applied to collection slots.
-5. Customers can cancel their advance bookings until 13 January.
-6. Cancellations made on or before 13 January will receive a full refund of the 50% advance payment.
-7. Cancellations made after 13 January will not be eligible for a refund.
+5. Customers can cancel their advance bookings until 13 January 2027.
+6. Cancellations made on or before 13 January 2027 will receive a full refund of the 50% advance payment.
+7. Cancellations made after 13 January 2027 will not be eligible for a refund.
 8. Customers will pay 50% of the total amount as an advance during booking.
 9. The remaining 50% payment must be collected by the Captain at the time of pickup.
 10. The Captain must record the remaining payment in the system.
@@ -60,20 +60,20 @@ Agreed by Mr. R. Venkatesan and Divya on 17 December 2026.
 | Remaining payment | 50% at pickup |
 | Payment collection responsibility | Captain |
 | Payment recording | Captain records payment in the system |
-| Cancellation deadline | 13 January |
+| Cancellation deadline | 13 January 2027 |
 | Cancellation on or before 13 January | Full refund of 50% advance |
 | Cancellation after 13 January | No refund |
 
 ### Release Allocation
 
-The following release allocation was confirmed based on the additional client decisions.
+The following release allocation was accepted by the client.
 
 **January Release – Core Functionality**
 
 - Core ordering workflows.
 - Billing functionality.
 - Kitchen workflows.
-- Pongal Special Thali advance booking and associated payment, cancellation and kitchen requirements, subject to final technical validation and milestone confirmation.
+- Pongal Special Thali advance booking and associated payment, cancellation, refund and kitchen requirements.
 
 **February Release – Deferred Enhancements**
 
@@ -81,13 +81,15 @@ The following release allocation was confirmed based on the additional client de
 2. Menu import report enhancements.
 3. Non-critical dashboard UI improvements.
 
-These items are allocated to the February release to prioritise core ordering, billing and kitchen functionality in January.
+These enhancements have been moved to February to prioritise the January release scope.
 
-### Preliminary Effort Estimate
+### Final Effort Estimate
 
-**Preliminary estimate: 10–14 person-days.**
+**Estimated Effort: 10–14 person-days.**
 
-The preliminary estimate includes:
+**Maximum Effort Cap: 18 person-days.**
+
+The estimate covers the agreed scope, including:
 
 - Development.
 - Payment integration.
@@ -95,27 +97,23 @@ The preliminary estimate includes:
 - Collection payment recording by the Captain.
 - Kitchen reporting.
 - Testing.
+- The 13 January cancellation deadline and full refund for eligible cancellations.
 
-The 10–14 person-day estimate currently covers the agreed 13 January cancellation deadline and full refund policy for eligible cancellations.
+**Possible causes of additional effort, up to the agreed cap:**
 
-**Estimate Status:** Preliminary – final technical validation pending.
+1. Payment gateway limitations or additional integration work.
+2. Additional refund processing and verification requirements.
+3. Payment reconciliation involving advance payments, refunds and the remaining 50% collected at pickup.
 
-The estimate may need to be revised if technical validation identifies additional work, particularly:
-
-1. Payment gateway limitations or additional work required to support refunds.
-2. Additional refund processing or payment reconciliation requirements.
-3. Unidentified integration or testing requirements.
-4. Changes to the agreed booking, payment or cancellation scope.
-
-Any impact on the estimate will be communicated with the reason and revised effort before the estimate is treated as final.
+The agreed maximum effort cap is 18 person-days for the approved scope. Any change beyond the agreed scope must be discussed with the client before additional work is undertaken.
 
 ### January Delivery Milestone
 
 **Scope:** Core ordering, billing and kitchen functionality.
 
-**Delivery Date:** Pending team schedule and resource availability confirmation.
+**Committed Delivery Date: 8 January 2027**
 
-A single firm January delivery date is still to be confirmed. The date must be validated against the implementation plan and resource availability before being communicated as a committed milestone.
+The delivery date was confirmed in writing to the client and acknowledged by Divya.
 
 ### Risks
 
@@ -123,31 +121,38 @@ A single firm January delivery date is still to be confirmed. The date must be v
 2. Incorrect or delayed advance refunds.
 3. Payment reconciliation at collection.
 4. Accuracy of hourly kitchen preparation counts.
-5. Impact on the existing January release schedule.
+5. Impact on the January release schedule.
 6. Ensuring that cancellations after 13 January are correctly handled without triggering refunds.
-7. Payment gateway or integration limitations that may affect the preliminary effort estimate.
-8. Additional technical requirements identified during validation that may affect delivery effort or schedule.
+7. Payment gateway or integration limitations.
+8. Additional technical requirements within the agreed scope that may affect the effort.
 
 ### Next Steps
 
-- Validate the technical requirements, including payment and refund workflows.
-- Confirm whether the payment gateway supports the agreed refund process.
-- Finalise the technical effort estimate after validation.
-- Confirm resource availability and the exact January delivery date for core ordering, billing and kitchen functionality.
-- Validate the January and February release allocation with the team.
-- Communicate any estimate or schedule changes, with the reasons, before making the final commitment.
+- Update the Decision Log with the final client-approved assumptions.
+- Confirm task ownership and implementation responsibilities within the team.
+- Implement advance booking, payment and cancellation workflows.
+- Implement Captain payment recording at pickup.
+- Implement hourly kitchen preparation counts.
+- Complete integration testing and release testing.
+- Track development progress against the 8 January 2027 delivery commitment.
+- Keep the agreed 18 person-day maximum cap in view.
+- Prepare the February deferred enhancements separately.
 
 ### Client Confirmation Status
 
-The client requirements covering advance booking, payment collection, cancellation policy and release allocation have been confirmed.
+**Status: Accepted by Client – Divya**
 
-The following details are explicitly recorded:
+The client has explicitly accepted the Pongal Special Thali change for the January release on the agreed terms.
 
-- The Captain will collect the remaining 50% payment at pickup and record it in the system.
-- Cancellations on or before 13 January will receive a full refund of the 50% advance payment.
-- Cancellations after 13 January will not receive a refund.
-- The preliminary 10–14 person-day estimate includes the agreed cancellation deadline and refund handling.
+The following points have been confirmed:
 
-**Pending:**
-1. Final technical validation and confirmation of the 10–14 person-day estimate.
-2. A firm single-date January delivery commitment for core ordering, billing and kitchen functionality.
+- Core ordering, billing and kitchen delivery date: 8 January 2027.
+- Effort estimate: 10–14 person-days.
+- Maximum effort cap: 18 person-days.
+- Captain collects the remaining 50% payment at pickup and records it in the system.
+- Cancellations on or before 13 January 2027 receive a full refund of the 50% advance.
+- Cancellations after 13 January 2027 receive no refund.
+- Pongal Special Thali advance booking and related payment, cancellation and kitchen requirements are included in the January release.
+- Advanced group-wise daily reporting, menu import report enhancements and non-critical dashboard UI improvements are moved to February.
+
+**Client Acceptance Reference:** Divya's written acceptance email dated 21 December 2026.
