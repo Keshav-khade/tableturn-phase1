@@ -1,0 +1,100 @@
+
+// use prisma-8
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model Company {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  outlets   Outlet[]
+  staff     Staff[]
+
+  createdAt DateTime         @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@index([name])
+}
+
+model Outlet {
+  id        Int     @id @default(autoincrement())
+  companyId Int
+  name      String
+  code      String
+
+  company   Company       @relation(fields: [companyId], references: [id])
+  stations  Station[]
+  staffLinks StaffOutlet[]
+
+  createdAt DateTime         @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@unique([id, companyId])
+  @@unique([companyId, code])
+  @@index([companyId])
+}
+
+model Station {
+  id             Int      @id @default(autoincrement())
+  companyId      Int
+  outletId       Int
+  name           String
+  stationKeyHash String?
+  isActive       Boolean  @default(true)
+
+  outlet Outlet @relation(
+    fields: [outletId, companyId],
+    references: [id, companyId]
+  )
+
+  createdAt DateTime         @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@unique([outletId, name])
+  @@index([companyId, outletId])
+}
+
+model Staff {
+  id           Int      @id @default(autoincrement())
+  companyId    Int
+  name         String
+  email        String
+  passwordHash String
+  role         String
+  isActive     Boolean  @default(true)
+
+  company     Company      @relation(fields: [companyId], references: [id])
+  outletLinks StaffOutlet[]
+
+  createdAt DateTime         @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@unique([id, companyId])
+  @@unique([companyId, email])
+  @@index([companyId])
+}
+
+model StaffOutlet {
+  id        Int @id @default(autoincrement())
+  companyId Int
+  staffId   Int
+  outletId  Int
+
+  staff Staff @relation(
+    fields: [staffId, companyId],
+    references: [id, companyId]
+  )
+
+  outlet Outlet @relation(
+    fields: [outletId, companyId],
+    references: [id, companyId]
+  )
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@unique([staffId, outletId])
+  @@index([companyId, outletId])
+}
