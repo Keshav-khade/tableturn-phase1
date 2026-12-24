@@ -1,4 +1,5 @@
 // secret check is now in one place
+import "dotenv/config";
 const secret = process.env["JWT_SECRET"];
 
 if (!secret || secret.length < 32) {

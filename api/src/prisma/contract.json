@@ -140,6 +140,10 @@
               {
                 "name": "CAPTAIN",
                 "value": "CAPTAIN"
+              },
+              {
+                "name": "ORDER_DESK",
+                "value": "ORDER_DESK"
               }
             ]
           },
@@ -416,6 +420,13 @@
                   "kind": "scalar"
                 }
               },
+              "openedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "outletId": {
                 "nullable": false,
                 "type": {
@@ -438,6 +449,24 @@
                 "on": {
                   "localFields": [
                     "closedById",
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "Staff",
+                  "namespace": "public"
+                }
+              },
+              "openedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "openedById",
                     "companyId"
                   ],
                   "targetFields": [
@@ -488,6 +517,9 @@
                 },
                 "lastToken": {
                   "column": "lastToken"
+                },
+                "openedById": {
+                  "column": "openedById"
                 },
                 "outletId": {
                   "column": "outletId"
@@ -610,6 +642,13 @@
                   }
                 }
               },
+              "fssaiNo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -723,6 +762,9 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "fssaiNo": {
+                  "column": "fssaiNo"
                 },
                 "id": {
                   "column": "id"
@@ -2146,6 +2188,13 @@
                   "kind": "scalar"
                 }
               },
+              "note": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "orderId": {
                 "nullable": false,
                 "type": {
@@ -2305,6 +2354,9 @@
                 },
                 "itemName": {
                   "column": "itemName"
+                },
+                "note": {
+                  "column": "note"
                 },
                 "orderId": {
                   "column": "orderId"
@@ -2750,6 +2802,13 @@
                   "kind": "scalar"
                 }
               },
+              "sellAlone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "stationId": {
                 "nullable": true,
                 "type": {
@@ -2924,6 +2983,9 @@
                 },
                 "pricePaise": {
                   "column": "pricePaise"
+                },
+                "sellAlone": {
+                  "column": "sellAlone"
                 },
                 "stationId": {
                   "column": "stationId"
@@ -3400,6 +3462,23 @@
                   ],
                   "targetFields": [
                     "closedById",
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "BusinessDay",
+                  "namespace": "public"
+                }
+              },
+              "daysOpened": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "openedById",
                     "companyId"
                   ]
                 },
@@ -4159,6 +4238,11 @@
                   },
                   "nullable": false
                 },
+                "openedById": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "outletId": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -4178,6 +4262,27 @@
                   "source": {
                     "columns": [
                       "closedById",
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "BusinessDay"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Staff"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "BusinessDay_openedById_companyId_idx_2697d50f"
+                  },
+                  "source": {
+                    "columns": [
+                      "openedById",
                       "companyId"
                     ],
                     "namespaceId": "public",
@@ -4222,6 +4327,15 @@
                   ],
                   "name": "BusinessDay_closedById_companyId_idx_211cf61d",
                   "prefix": "BusinessDay_closedById_companyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "openedById",
+                    "companyId"
+                  ],
+                  "name": "BusinessDay_openedById_companyId_idx_2697d50f",
+                  "prefix": "BusinessDay_openedById_companyId_idx",
                   "unique": false
                 },
                 {
@@ -4375,6 +4489,11 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "fssaiNo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/int4@1",
@@ -5318,8 +5437,8 @@
                   "prefix": "Order_paymentMode_check"
                 },
                 {
-                  "expression": "\"source\" IN ('TABLE_QR', 'COUNTER', 'CAPTAIN')",
-                  "name": "Order_source_check_853e7caa",
+                  "expression": "\"source\" IN ('TABLE_QR', 'COUNTER', 'CAPTAIN', 'ORDER_DESK')",
+                  "name": "Order_source_check_6e6548bc",
                   "prefix": "Order_source_check"
                 },
                 {
@@ -5759,6 +5878,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "note": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "orderId": {
                   "codecId": "pg/int4@1",
@@ -6201,6 +6325,15 @@
                 "pricePaise": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "sellAlone": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
                   "nullable": false
                 },
                 "stationId": {
@@ -7279,7 +7412,8 @@
               "values": [
                 "TABLE_QR",
                 "COUNTER",
-                "CAPTAIN"
+                "CAPTAIN",
+                "ORDER_DESK"
               ]
             },
             "OrderStatus": {
@@ -7336,7 +7470,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f45ac6bca390e8c03f76eed37da46e76ad8f93c73eb7379f9ed29073befea8fc"
+    "storageHash": "d5c1dff689e16e04651fd63c268c858d24794122918c91df6b49c35e142035d4"
   },
   "execution": {
     "executionHash": "243ca86ae8ae243a754a5ec149a1bfc4d78be05b348946b90bdc11dd39231c0a",

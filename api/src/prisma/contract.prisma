@@ -35,6 +35,7 @@ enum OrderSource {
   TABLE_QR
   COUNTER
   CAPTAIN
+  ORDER_DESK // [TASK] order desk (phone / bahar ke order)
 }
 
 enum OrderStatus {
@@ -87,6 +88,7 @@ model Company {
   id         Int            @id @default(autoincrement())
   name       String
   slug       String         @unique
+  fssaiNo    String? // [SLIP] receipt par FSSAI licence number
   outlets    Outlet[]
   staff      Staff[]
   categories MenuCategory[]
@@ -188,7 +190,8 @@ model Staff {
   linesCancelled  OrderItem[]
   sessionsClosed  TableSession[]
   soldOutMarked   SoldOutEvent[]
-  daysClosed      BusinessDay[]
+  daysClosed      BusinessDay[]  @relation("DayClosedBy")
+  daysOpened      BusinessDay[]  @relation("DayOpenedBy")
   imports         MenuImport[]
 
   createdAt DateTime         @default(now()) @onCreate(now())
@@ -297,6 +300,7 @@ model OutletMenuItem {
   pricePaise  Int
   dailyLimit  Int?    // [BRD] R28: khali = limit nahi
   isAvailable Boolean @default(true)
+  sellAlone   Boolean @default(true) // [MENU] false = sirf combo ka part, menu me mat dikhao
 
   outlet     Outlet               @relation(fields: [outletId, companyId], references: [id, companyId])
   menuItem   MenuItem             @relation(fields: [menuItemId, companyId], references: [id, companyId])
@@ -405,12 +409,14 @@ model BusinessDay {
   outletId     Int
   businessDate String    // "2026-12-23"
   lastToken    Int       @default(0) // transaction me +1 karke token lo
+  openedById   Int? // [SLIP] day close sheet: Opened by
   closedAt     DateTime?
   closedById   Int?
   summaryJson  String?   // close par summary freeze
 
   outlet   Outlet @relation(fields: [outletId, companyId], references: [id, companyId])
-  closedBy Staff? @relation(fields: [closedById, companyId], references: [id, companyId])
+  closedBy Staff? @relation("DayClosedBy", fields: [closedById, companyId], references: [id, companyId])
+  openedBy Staff? @relation("DayOpenedBy", fields: [openedById, companyId], references: [id, companyId])
 
   @@unique([outletId, businessDate])
 }
@@ -473,6 +479,7 @@ model OrderItem {
   unitPricePaise   Int
   gstRateBp        Int
   quantity         Int
+  note             String? // [SLIP] kitchen ticket par note
 
   // [BRD] R15: ek line bhi cancel ho sakti hai
   cancelledAt   DateTime?

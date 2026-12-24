@@ -1,0 +1,353 @@
+[
+  {
+    "id": "column.public.BusinessDay.openedById",
+    "label": "Add column \"openedById\" to \"BusinessDay\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "openedById",
+        "table": "BusinessDay"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"openedById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BusinessDay",
+          "openedById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"openedById\" on \"BusinessDay\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"openedById\"",
+        "sql": "ALTER TABLE \"public\".\"BusinessDay\" ADD COLUMN \"openedById\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"openedById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "BusinessDay",
+          "openedById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"openedById\" on \"BusinessDay\""
+        }
+      },
+      {
+        "description": "verify column \"openedById\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "BusinessDay",
+          "openedById",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Company.fssaiNo",
+    "label": "Add column \"fssaiNo\" to \"Company\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "fssaiNo",
+        "table": "Company"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"fssaiNo\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Company",
+          "fssaiNo"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"fssaiNo\" on \"Company\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"fssaiNo\"",
+        "sql": "ALTER TABLE \"public\".\"Company\" ADD COLUMN \"fssaiNo\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"fssaiNo\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Company",
+          "fssaiNo"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"fssaiNo\" on \"Company\""
+        }
+      },
+      {
+        "description": "verify column \"fssaiNo\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Company",
+          "fssaiNo",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.OrderItem.note",
+    "label": "Add column \"note\" to \"OrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "note",
+        "table": "OrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"note\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "note"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"note\" on \"OrderItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"note\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItem\" ADD COLUMN \"note\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"note\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "note"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"note\" on \"OrderItem\""
+        }
+      },
+      {
+        "description": "verify column \"note\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "note",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.OutletMenuItem.sellAlone",
+    "label": "Add column \"sellAlone\" to \"OutletMenuItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sellAlone",
+        "table": "OutletMenuItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sellAlone\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OutletMenuItem",
+          "sellAlone"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sellAlone\" on \"OutletMenuItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sellAlone\"",
+        "sql": "ALTER TABLE \"public\".\"OutletMenuItem\" ADD COLUMN \"sellAlone\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sellAlone\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OutletMenuItem",
+          "sellAlone"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sellAlone\" on \"OutletMenuItem\""
+        }
+      },
+      {
+        "description": "verify column \"sellAlone\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "OutletMenuItem",
+          "sellAlone",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"sellAlone\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "OutletMenuItem",
+          "sellAlone",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BusinessDay.BusinessDay_openedById_companyId_idx_2697d50f",
+    "label": "Create index \"BusinessDay_openedById_companyId_idx_2697d50f\" on \"BusinessDay\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BusinessDay_openedById_companyId_idx_2697d50f",
+        "table": "BusinessDay"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BusinessDay_openedById_companyId_idx_2697d50f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessDay_openedById_companyId_idx_2697d50f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BusinessDay_openedById_companyId_idx_2697d50f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BusinessDay_openedById_companyId_idx_2697d50f\"",
+        "sql": "CREATE INDEX \"BusinessDay_openedById_companyId_idx_2697d50f\" ON \"public\".\"BusinessDay\" (\"openedById\", \"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BusinessDay_openedById_companyId_idx_2697d50f\" exists on \"BusinessDay\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"BusinessDay_openedById_companyId_idx_2697d50f\"",
+          "i",
+          "I",
+          "\"public\".\"BusinessDay\"",
+          "btree",
+          "[\"openedById\",\"companyId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BusinessDay.BusinessDay_openedById_companyId_fkey",
+    "label": "Add foreign key \"BusinessDay_openedById_companyId_fkey\" on \"BusinessDay\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BusinessDay_openedById_companyId_fkey",
+        "table": "BusinessDay"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BusinessDay_openedById_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BusinessDay_openedById_companyId_fkey",
+          "public",
+          "\"public\".\"BusinessDay\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"BusinessDay_openedById_companyId_fkey\" on \"BusinessDay\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BusinessDay_openedById_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BusinessDay\"\nADD CONSTRAINT \"BusinessDay_openedById_companyId_fkey\"\nFOREIGN KEY (\"openedById\", \"companyId\")\nREFERENCES \"public\".\"Staff\" (\"id\", \"companyId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BusinessDay_openedById_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "BusinessDay_openedById_companyId_fkey",
+          "public",
+          "\"public\".\"BusinessDay\"",
+          "f",
+          "[\"openedById\",\"companyId\"]",
+          "\"public\".\"Staff\"",
+          "[\"id\",\"companyId\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

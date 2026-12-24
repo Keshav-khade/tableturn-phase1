@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'f45ac6bca390e8c03f76eed37da46e76ad8f93c73eb7379f9ed29073befea8fc'>;
+  StorageHashBase<'d5c1dff689e16e04651fd63c268c858d24794122918c91df6b49c35e142035d4'>;
 export type ExecutionHash =
   ExecutionHashBase<'243ca86ae8ae243a754a5ec149a1bfc4d78be05b348946b90bdc11dd39231c0a'>;
 export type ProfileHash =
@@ -311,8 +311,8 @@ type FieldTypeOverrides = {
           readonly input: 'CASH' | 'UPI' | 'CARD';
         };
         readonly source: {
-          readonly output: 'TABLE_QR' | 'COUNTER' | 'CAPTAIN';
-          readonly input: 'TABLE_QR' | 'COUNTER' | 'CAPTAIN';
+          readonly output: 'TABLE_QR' | 'COUNTER' | 'CAPTAIN' | 'ORDER_DESK';
+          readonly input: 'TABLE_QR' | 'COUNTER' | 'CAPTAIN' | 'ORDER_DESK';
         };
         readonly status: {
           readonly output:
@@ -405,8 +405,8 @@ type ColumnTypeOverrides = {
         readonly input: 'CASH' | 'UPI' | 'CARD';
       };
       readonly source: {
-        readonly output: 'TABLE_QR' | 'COUNTER' | 'CAPTAIN';
-        readonly input: 'TABLE_QR' | 'COUNTER' | 'CAPTAIN';
+        readonly output: 'TABLE_QR' | 'COUNTER' | 'CAPTAIN' | 'ORDER_DESK';
+        readonly input: 'TABLE_QR' | 'COUNTER' | 'CAPTAIN' | 'ORDER_DESK';
       };
       readonly status: {
         readonly output: 'PLACED' | 'ACCEPTED' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELLED';
@@ -495,11 +495,13 @@ export namespace Models {
     companyId: FieldOutputTypes['public']['BusinessDay']['companyId'];
     id: FieldOutputTypes['public']['BusinessDay']['id'];
     lastToken: FieldOutputTypes['public']['BusinessDay']['lastToken'];
+    openedById: FieldOutputTypes['public']['BusinessDay']['openedById'];
     outletId: FieldOutputTypes['public']['BusinessDay']['outletId'];
     summaryJson: FieldOutputTypes['public']['BusinessDay']['summaryJson'];
     closedBy: public_Staff | null;
+    openedBy: public_Staff | null;
     outlet: public_Outlet;
-    readonly [RelationKeys]?: 'closedBy' | 'outlet';
+    readonly [RelationKeys]?: 'closedBy' | 'openedBy' | 'outlet';
   };
   export type public_ComboPart = {
     comboItemId: FieldOutputTypes['public']['ComboPart']['comboItemId'];
@@ -513,6 +515,7 @@ export namespace Models {
   };
   export type public_Company = {
     createdAt: FieldOutputTypes['public']['Company']['createdAt'];
+    fssaiNo: FieldOutputTypes['public']['Company']['fssaiNo'];
     id: FieldOutputTypes['public']['Company']['id'];
     name: FieldOutputTypes['public']['Company']['name'];
     slug: FieldOutputTypes['public']['Company']['slug'];
@@ -656,6 +659,7 @@ export namespace Models {
     gstRateBp: FieldOutputTypes['public']['OrderItem']['gstRateBp'];
     id: FieldOutputTypes['public']['OrderItem']['id'];
     itemName: FieldOutputTypes['public']['OrderItem']['itemName'];
+    note: FieldOutputTypes['public']['OrderItem']['note'];
     orderId: FieldOutputTypes['public']['OrderItem']['orderId'];
     outletId: FieldOutputTypes['public']['OrderItem']['outletId'];
     outletMenuItemId: FieldOutputTypes['public']['OrderItem']['outletMenuItemId'];
@@ -710,6 +714,7 @@ export namespace Models {
     menuItemId: FieldOutputTypes['public']['OutletMenuItem']['menuItemId'];
     outletId: FieldOutputTypes['public']['OutletMenuItem']['outletId'];
     pricePaise: FieldOutputTypes['public']['OutletMenuItem']['pricePaise'];
+    sellAlone: FieldOutputTypes['public']['OutletMenuItem']['sellAlone'];
     stationId: FieldOutputTypes['public']['OutletMenuItem']['stationId'];
     updatedAt: FieldOutputTypes['public']['OutletMenuItem']['updatedAt'];
     menuItem: public_MenuItem;
@@ -770,6 +775,7 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Staff']['updatedAt'];
     company: public_Company;
     daysClosed: public_BusinessDay[];
+    daysOpened: public_BusinessDay[];
     imports: public_MenuImport[];
     linesCancelled: public_OrderItem[];
     ordersCancelled: public_Order[];
@@ -781,6 +787,7 @@ export namespace Models {
     readonly [RelationKeys]?:
       | 'company'
       | 'daysClosed'
+      | 'daysOpened'
       | 'imports'
       | 'linesCancelled'
       | 'ordersCancelled'
@@ -1003,6 +1010,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly openedById: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly outletId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1026,6 +1039,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'BusinessDay_openedById_companyId_idx_2697d50f';
+                  readonly prefix: 'BusinessDay_openedById_companyId_idx';
+                  readonly columns: readonly ['openedById', 'companyId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'BusinessDay_outletId_companyId_idx_914b2b3a';
                   readonly prefix: 'BusinessDay_outletId_companyId_idx';
                   readonly columns: readonly ['outletId', 'companyId'];
@@ -1038,6 +1057,18 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'BusinessDay';
                     readonly columns: readonly ['closedById', 'companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Staff';
+                    readonly columns: readonly ['id', 'companyId'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BusinessDay';
+                    readonly columns: readonly ['openedById', 'companyId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -1151,6 +1182,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fssaiNo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -2185,6 +2222,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly note: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly orderId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2531,6 +2574,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sellAlone: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly stationId: {
@@ -3301,7 +3354,7 @@ type ContractBase = Omit<
             };
             readonly OrderSource: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['TABLE_QR', 'COUNTER', 'CAPTAIN'];
+              readonly values: readonly ['TABLE_QR', 'COUNTER', 'CAPTAIN', 'ORDER_DESK'];
             };
             readonly OrderStatus: {
               readonly kind: 'valueSet';
@@ -3514,6 +3567,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly openedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly outletId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3533,6 +3590,18 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['closedById', 'companyId'];
+                  readonly targetFields: readonly ['id', 'companyId'];
+                };
+              };
+              readonly openedBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Staff';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['openedById', 'companyId'];
                   readonly targetFields: readonly ['id', 'companyId'];
                 };
               };
@@ -3559,6 +3628,7 @@ type ContractBase = Omit<
                 readonly companyId: { readonly column: 'companyId' };
                 readonly id: { readonly column: 'id' };
                 readonly lastToken: { readonly column: 'lastToken' };
+                readonly openedById: { readonly column: 'openedById' };
                 readonly outletId: { readonly column: 'outletId' };
                 readonly summaryJson: { readonly column: 'summaryJson' };
               };
@@ -3634,6 +3704,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly fssaiNo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -3718,6 +3792,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly fssaiNo: { readonly column: 'fssaiNo' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly slug: { readonly column: 'slug' };
@@ -4551,6 +4626,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly note: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly orderId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -4644,6 +4723,7 @@ type ContractBase = Omit<
                 readonly gstRateBp: { readonly column: 'gstRateBp' };
                 readonly id: { readonly column: 'id' };
                 readonly itemName: { readonly column: 'itemName' };
+                readonly note: { readonly column: 'note' };
                 readonly orderId: { readonly column: 'orderId' };
                 readonly outletId: { readonly column: 'outletId' };
                 readonly outletMenuItemId: { readonly column: 'outletMenuItemId' };
@@ -4912,6 +4992,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly sellAlone: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly stationId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -5018,6 +5102,7 @@ type ContractBase = Omit<
                 readonly menuItemId: { readonly column: 'menuItemId' };
                 readonly outletId: { readonly column: 'outletId' };
                 readonly pricePaise: { readonly column: 'pricePaise' };
+                readonly sellAlone: { readonly column: 'sellAlone' };
                 readonly stationId: { readonly column: 'stationId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
@@ -5300,6 +5385,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id', 'companyId'];
                   readonly targetFields: readonly ['closedById', 'companyId'];
+                };
+              };
+              readonly daysOpened: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BusinessDay';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id', 'companyId'];
+                  readonly targetFields: readonly ['openedById', 'companyId'];
                 };
               };
               readonly imports: {
@@ -5687,6 +5783,7 @@ type ContractBase = Omit<
               { readonly name: 'TABLE_QR'; readonly value: 'TABLE_QR' },
               { readonly name: 'COUNTER'; readonly value: 'COUNTER' },
               { readonly name: 'CAPTAIN'; readonly value: 'CAPTAIN' },
+              { readonly name: 'ORDER_DESK'; readonly value: 'ORDER_DESK' },
             ];
           };
           readonly OrderStatus: {
@@ -5750,6 +5847,7 @@ type ContractBase = Omit<
             { readonly name: 'TABLE_QR'; readonly value: 'TABLE_QR' },
             { readonly name: 'COUNTER'; readonly value: 'COUNTER' },
             { readonly name: 'CAPTAIN'; readonly value: 'CAPTAIN' },
+            { readonly name: 'ORDER_DESK'; readonly value: 'ORDER_DESK' },
           ];
           readonly OrderStatus: readonly [
             { readonly name: 'PLACED'; readonly value: 'PLACED' },

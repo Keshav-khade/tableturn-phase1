@@ -5,7 +5,7 @@ import {
     type AuthenticatedRequest,
 } from "../middleware/authenticate.js";
 import { authorize } from "../middleware/authorize.js";
-import { requireOutletAccess } from "../middleware/outletaccess.js";
+import { requireOutletAccess } from "../middleware/outletAccess.js";
 
 const router = Router();
 
