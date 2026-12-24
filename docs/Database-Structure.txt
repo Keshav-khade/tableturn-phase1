@@ -1,0 +1,99 @@
+TABLETURN - DATABASE STRUCTURE
+Source of truth: api/src/prisma/contract.prisma
+Database: PostgreSQL 17, managed with Prisma 8. 23 tables.
+
+1. BIG PICTURE
+
+Company
+ +-- Outlet (6 branches)
+ |    +-- Station, OutletSlot, DiningTable, BusinessDay
+ |    +-- OutletMenuItem (menu and price of this outlet)
+ |    +-- Order --> OrderItem
+ |         +------> KitchenTicket --> KitchenTicketLine
+ +-- Staff (StaffOutlet links a person to one outlet)
+ +-- MenuCategory --> MenuItem (master menu)
+
+2. SAFETY RULES
+
+- Outlet data carries companyId and outletId.
+- Foreign keys include them, so one outlet's record cannot be linked to another outlet's record.
+- Foreign keys do NOT control who can read data. Every API must check outlet access.
+- Money is stored in paise (Rs 45.50 = 4550).
+- Items, users and outlets are not deleted. They are made inactive. Orders are cancelled.
+- Passwords, QR tokens and station keys are stored only as hashes.
+
+3. TABLES
+
+People and places
+- Company: restaurant company. slug is used at login. fssaiNo is for the receipt.
+- Outlet: one branch. code (TNR, MYL, ADY, VEL, ANN, OMR), address, gstin, qrNeedsCaptain.
+- Station: kitchen station of an outlet. keyVersion lets us cancel a screen login.
+- Staff: a user. role, passwordHash, isActive, failedLoginCount, lockedUntil, tokenVersion.
+- StaffOutlet: which outlet a staff member works in. One person, one outlet.
+
+Menu
+- MenuCategory: Dosa, Meals etc. targetMinutes is the kitchen time target.
+- MenuItem: company master item. code, name, shortName, GST rate, isCombo.
+- ComboPart: which items make a combo (thali, meals).
+- AddOn: extra ghee, no onion etc. (table ready, API not built)
+- OutletMenuItem: price, station, dailyLimit and availability per outlet.
+  sellAlone = false means "only a part of a combo, do not show in menu".
+- OutletSlot: breakfast/lunch/evening/dinner timings per outlet.
+- OutletMenuItemSlot: in which slots an item is sold.
+- ItemDayStock: today's limit and sold quantity.
+- SoldOutEvent: who marked an item sold out, and when.
+- MenuImport: record of a menu file load (not filled yet).
+
+Orders and kitchen
+- DiningTable: AC hall table with QR token hash.
+- TableSession: from opening to closing a table. All rounds belong to it.
+- BusinessDay: per outlet per day. Last token number, opened by, closed by, summary.
+- Order: source, status, token, payment mode, total.
+- OrderItem: bill line. Name, price and GST are copied at order time.
+- OrderItemAddOn: add-ons chosen on a line (not used yet).
+- KitchenTicket: one per station per order.
+- KitchenTicketLine: items on a ticket. Combo parts are split here.
+
+4. ROLES
+ADMIN, OUTLET_MANAGER, CASHIER, CAPTAIN, KITCHEN_STATION, HEAD_CHEF, VIEWER
+ADMIN, HEAD_CHEF and VIEWER can see all outlets of their company. Others only their own.
+
+5. ORDERS
+Sources: COUNTER, CAPTAIN, TABLE_QR, ORDER_DESK
+(ORDER_DESK is our assumption; to be confirmed.)
+
+Status flow:
+PLACED -> ACCEPTED -> PREPARING -> READY -> COMPLETED
+PLACED, ACCEPTED, PREPARING -> CANCELLED (a reason is required)
+
+- QR orders wait as PLACED until accepted (if qrNeedsCaptain is true).
+- Tickets are created when an order is ACCEPTED.
+- READY is allowed only when no ticket is open.
+- After PREPARING, only manager or admin can cancel.
+- The server calculates totals. Prices sent by the client are ignored.
+- Counter and order desk orders get a token number.
+- Business day starts at 6:00 AM India time.
+
+6. SETUP AFTER PULLING THE CODE (inside api folder)
+Needs api/.env with DATABASE_URL and JWT_SECRET (32+ characters).
+  docker compose up -d postgres redis
+  npm install
+  npx prisma contract emit
+  npx prisma db migrate --advance-ref db
+Menu file (from Team Workspace, keep in api/data, never commit):
+  npx tsx src/import/loadMenu.ts data/ANNAPOORNA_MENU_MASTER_11DEC.xlsx --load
+Test data (local database only):
+  set ALLOW_LOCAL_DB_TESTS=true
+  npx tsx tests/seedOrders.ts
+
+7. CHANGING THE DATABASE
+Edit contract.prisma, then:
+  npx prisma contract emit
+  npx prisma migration plan --name your-change
+  npx prisma db migrate --advance-ref db
+Commit the contract files and the migrations folder together.
+Tell the team first, so two people do not make migrations at the same time.
+
+8. NOT DONE YET
+Login page, staff creation page, menu API, kitchen ready API, station login,
+sold out API, day summary, live screen updates.
