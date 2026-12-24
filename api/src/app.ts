@@ -1,7 +1,6 @@
-
 import express from "express";
-import authRouter from "./auth.js";
-import outletRouter from "./routes/outlets.js";
+import authRouter from "./routes/auth.routes.js";
+import outletRouter from "./routes/outlets.routes.js";
 
 const app = express();
 
