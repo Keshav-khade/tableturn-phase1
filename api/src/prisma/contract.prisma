@@ -12,24 +12,26 @@ model Company {
   slug      String   @unique
   outlets   Outlet[]
   staff     Staff[]
+  menuItems MenuItem[]
 
-  createdAt DateTime         @default(now()) @onCreate(now())
+  createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 
   @@index([name])
 }
 
 model Outlet {
-  id        Int     @id @default(autoincrement())
+  id        Int @id @default(autoincrement())
   companyId Int
   name      String
   code      String
 
-  company   Company       @relation(fields: [companyId], references: [id])
-  stations  Station[]
+  company    Company @relation(fields: [companyId], references: [id])
+  stations   Station[]
   staffLinks StaffOutlet[]
+  menuPrices MenuOutlet[]
 
-  createdAt DateTime         @default(now()) @onCreate(now())
+  createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 
   @@unique([id, companyId])
@@ -38,38 +40,45 @@ model Outlet {
 }
 
 model Station {
-  id             Int      @id @default(autoincrement())
+  id             Int @id @default(autoincrement())
   companyId      Int
   outletId       Int
   name           String
   stationKeyHash String?
-  isActive       Boolean  @default(true)
+  isActive       Boolean @default(true)
 
   outlet Outlet @relation(
     fields: [outletId, companyId],
     references: [id, companyId]
   )
 
-  createdAt DateTime         @default(now()) @onCreate(now())
+  menuItems MenuOutlet[]
+
+  createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 
+  @@unique([id, outletId, companyId])
   @@unique([outletId, name])
   @@index([companyId, outletId])
 }
 
 model Staff {
-  id           Int      @id @default(autoincrement())
+  id           Int @id @default(autoincrement())
   companyId    Int
   name         String
   email        String
   passwordHash String
   role         String
-  isActive     Boolean  @default(true)
+  isActive     Boolean @default(true)
 
-  company     Company      @relation(fields: [companyId], references: [id])
+  company Company @relation(
+    fields: [companyId],
+    references: [id]
+  )
+
   outletLinks StaffOutlet[]
 
-  createdAt DateTime         @default(now()) @onCreate(now())
+  createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 
   @@unique([id, companyId])
@@ -97,4 +106,70 @@ model StaffOutlet {
 
   @@unique([staffId, outletId])
   @@index([companyId, outletId])
+}
+
+model MenuItem {
+  id            Int @id @default(autoincrement())
+  companyId     Int
+  itemCode      String
+  name          String
+  category      String
+  sourceRow     Int
+  sourceKitchen String
+  timing        String?
+  portion       String?
+  choices       String?
+  comboItems    String?
+  gstRate       String?
+  dailyLimit    String?
+  sourceActive  String?
+  isActive      Boolean @default(false)
+
+  company Company @relation(
+    fields: [companyId],
+    references: [id]
+  )
+
+  outletPrices MenuOutlet[]
+
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@unique([id, companyId])
+  @@unique([companyId, sourceRow])
+  @@index([companyId, itemCode])
+  @@index([companyId, category])
+}
+
+model MenuOutlet {
+  id         Int @id @default(autoincrement())
+  companyId  Int
+  menuItemId Int
+  outletId   Int
+  stationId  Int?
+  pricePaise Int?
+  sourceRate String?
+  isAvailable Boolean @default(false)
+
+  menuItem MenuItem @relation(
+    fields: [menuItemId, companyId],
+    references: [id, companyId]
+  )
+
+  outlet Outlet @relation(
+    fields: [outletId, companyId],
+    references: [id, companyId]
+  )
+
+  station Station? @relation(
+    fields: [stationId, outletId, companyId],
+    references: [id, outletId, companyId]
+  )
+
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@unique([menuItemId, outletId])
+  @@index([companyId, outletId])
+  @@index([companyId, stationId])
 }
