@@ -1,22 +1,41 @@
 
 import express from "express";
+import path from "node:path";
+
 import authRouter from "./auth.js";
 import outletRouter from "./routes/outlets.js";
+import menuRouter from "./routes/menu.js";
 
 const app = express();
 
-// JSON request body parser
 app.use(express.json());
 
-// Health check
 app.get("/health", (_req, res) => {
-    res.status(200).json({ status: "ok" });
+  res.status(200).json({
+    status: "ok",
+  });
 });
 
-// Authentication routes
 app.use("/auth", authRouter);
-
-// Protected outlet routes
 app.use("/outlets", outletRouter);
+app.use("/menu", menuRouter);
+
+// Explicitly enabled local development preview
+if (
+  process.env.NODE_ENV !== "production" &&
+  process.env.ENABLE_MENU_PREVIEW === "true"
+) {
+  app.get("/menu-preview", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+
+    res.sendFile(
+      path.resolve(
+        process.cwd(),
+        "public",
+        "menu-preview.html"
+      )
+    );
+  });
+}
 
 export default app;
