@@ -11,7 +11,7 @@ export interface Row {
 
 export interface Item {
     row: Row; code: string; name: string; shortName: string; category: string;
-    station: string; isActive: boolean; slots: SlotName[];
+    station: string; portion: string | null; isActive: boolean; slots: SlotName[];
     prices: Partial<Record<OutletCode, number>>;
     limits: Partial<Record<OutletCode, number>>;
     combo: string; notes: string[];
@@ -117,6 +117,7 @@ function parse(row: Row): Item {
     return {
         row, code: row.code, name,
         shortName: name.replace(/\s*\(\d+ nos\)/i, ""),
+        portion: /\((\d+\s*(?:nos|pcs|g|kg|ml|l))\)/i.exec(name)?.[1] ?? null,
         category: row.category, station, isActive, slots, prices,
         limits: limits(row.limit), combo: row.combo, notes,
     };

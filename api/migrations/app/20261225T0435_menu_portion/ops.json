@@ -50,6 +50,66 @@
     ]
   },
   {
+    "id": "column.public.MenuItem.portion",
+    "label": "Add column \"portion\" to \"MenuItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "portion",
+        "table": "MenuItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"portion\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MenuItem",
+          "portion"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"portion\" on \"MenuItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"portion\"",
+        "sql": "ALTER TABLE \"public\".\"MenuItem\" ADD COLUMN \"portion\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"portion\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MenuItem",
+          "portion"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"portion\" on \"MenuItem\""
+        }
+      },
+      {
+        "description": "verify column \"portion\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "MenuItem",
+          "portion",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
     "id": "checkConstraint.Order.Order_source_check_6e6548bc",
     "label": "Add check constraint \"Order_source_check_6e6548bc\" on \"Order\"",
     "operationClass": "additive",

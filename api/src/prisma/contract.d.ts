@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d5c1dff689e16e04651fd63c268c858d24794122918c91df6b49c35e142035d4'>;
+  StorageHashBase<'b7b6cb5577b80112b699e745a1229c7adf05d679c177c479917891f7f1b0c9ac'>;
 export type ExecutionHash =
   ExecutionHashBase<'243ca86ae8ae243a754a5ec149a1bfc4d78be05b348946b90bdc11dd39231c0a'>;
 export type ProfileHash =
@@ -607,6 +607,7 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['MenuItem']['isActive'];
     isCombo: FieldOutputTypes['public']['MenuItem']['isCombo'];
     name: FieldOutputTypes['public']['MenuItem']['name'];
+    portion: FieldOutputTypes['public']['MenuItem']['portion'];
     shortName: FieldOutputTypes['public']['MenuItem']['shortName'];
     updatedAt: FieldOutputTypes['public']['MenuItem']['updatedAt'];
     addOns: public_AddOn[];
@@ -1835,6 +1836,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly portion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly shortName: {
@@ -4267,6 +4274,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly portion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly shortName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4363,6 +4374,7 @@ type ContractBase = Omit<
                 readonly isActive: { readonly column: 'isActive' };
                 readonly isCombo: { readonly column: 'isCombo' };
                 readonly name: { readonly column: 'name' };
+                readonly portion: { readonly column: 'portion' };
                 readonly shortName: { readonly column: 'shortName' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
