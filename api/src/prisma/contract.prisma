@@ -241,6 +241,7 @@ model MenuItem {
   code       String  // AF1001; file me kuch code do items par hain
   name       String
   shortName  String  // [BRD] R5: kitchen screen par
+  portion    String? // [MENU] "14 nos", "250 g"; naam se nikalta hai
   gstRateBp  Int     // [BRD] 500 = 5%. Price me GST shamil
   isCombo    Boolean @default(false) // [BRD] R8
   isActive   Boolean @default(true)

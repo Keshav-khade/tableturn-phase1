@@ -89,7 +89,7 @@ async function load(items: Item[]) {
 
     const byName = new Map<string, { id: number; station: string }>();
 
-    async function saveItem(code: string, data: { name: string; shortName: string; categoryId: number; isActive: boolean; isCombo: boolean }) {
+    async function saveItem(code: string, data: { name: string; shortName: string; categoryId: number; isActive: boolean; isCombo: boolean; portion?: string | null }) {
         const found = await orm.MenuItem.where({ companyId, code }).first();
         if (found) {
             await orm.MenuItem.where({ id: found.id }).updateFirst(data);
@@ -101,7 +101,7 @@ async function load(items: Item[]) {
     for (const item of items) {
         const isCombo = Boolean(item.combo);
         const menuItemId = await saveItem(item.code, {
-            name: item.name, shortName: item.shortName, isActive: item.isActive, isCombo,
+            name: item.name, shortName: item.shortName, portion: item.portion, isActive: item.isActive, isCombo,
             categoryId: await category(item.category),
         });
         byName.set(nameKey(item.name), { id: menuItemId, station: item.station });

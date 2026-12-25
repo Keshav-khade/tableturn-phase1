@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d5c1dff689e16e04651fd63c268c858d24794122918c91df6b49c35e142035d4'>;
+  StorageHashBase<'b43a4900bcbbf113a1c85135549e637b39a5f5d5292cc01e6d018c464d1241a7'>;
 export type ExecutionHash =
   ExecutionHashBase<'243ca86ae8ae243a754a5ec149a1bfc4d78be05b348946b90bdc11dd39231c0a'>;
 export type ProfileHash =
@@ -567,6 +567,7 @@ export namespace Models {
   export type public_KitchenTicketLine = {
     companyId: FieldOutputTypes['public']['KitchenTicketLine']['companyId'];
     id: FieldOutputTypes['public']['KitchenTicketLine']['id'];
+    orderId: FieldOutputTypes['public']['KitchenTicketLine']['orderId'];
     orderItemId: FieldOutputTypes['public']['KitchenTicketLine']['orderItemId'];
     outletId: FieldOutputTypes['public']['KitchenTicketLine']['outletId'];
     quantity: FieldOutputTypes['public']['KitchenTicketLine']['quantity'];
@@ -592,10 +593,28 @@ export namespace Models {
     fileHash: FieldOutputTypes['public']['MenuImport']['fileHash'];
     fileName: FieldOutputTypes['public']['MenuImport']['fileName'];
     id: FieldOutputTypes['public']['MenuImport']['id'];
+    outletId: FieldOutputTypes['public']['MenuImport']['outletId'];
     reportJson: FieldOutputTypes['public']['MenuImport']['reportJson'];
     company: public_Company;
     createdBy: public_Staff;
-    readonly [RelationKeys]?: 'company' | 'createdBy';
+    outlet: public_Outlet | null;
+    rows: public_MenuImportRow[];
+    readonly [RelationKeys]?: 'company' | 'createdBy' | 'outlet' | 'rows';
+  };
+  export type public_MenuImportRow = {
+    companyId: FieldOutputTypes['public']['MenuImportRow']['companyId'];
+    id: FieldOutputTypes['public']['MenuImportRow']['id'];
+    menuImportId: FieldOutputTypes['public']['MenuImportRow']['menuImportId'];
+    rawDataJson: FieldOutputTypes['public']['MenuImportRow']['rawDataJson'];
+    reason: FieldOutputTypes['public']['MenuImportRow']['reason'];
+    sourceActive: FieldOutputTypes['public']['MenuImportRow']['sourceActive'];
+    sourceCode: FieldOutputTypes['public']['MenuImportRow']['sourceCode'];
+    sourceKitchen: FieldOutputTypes['public']['MenuImportRow']['sourceKitchen'];
+    sourceRate: FieldOutputTypes['public']['MenuImportRow']['sourceRate'];
+    sourceRow: FieldOutputTypes['public']['MenuImportRow']['sourceRow'];
+    status: FieldOutputTypes['public']['MenuImportRow']['status'];
+    menuImport: public_MenuImport;
+    readonly [RelationKeys]?: 'menuImport';
   };
   export type public_MenuItem = {
     categoryId: FieldOutputTypes['public']['MenuItem']['categoryId'];
@@ -607,7 +626,9 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['MenuItem']['isActive'];
     isCombo: FieldOutputTypes['public']['MenuItem']['isCombo'];
     name: FieldOutputTypes['public']['MenuItem']['name'];
+    portion: FieldOutputTypes['public']['MenuItem']['portion'];
     shortName: FieldOutputTypes['public']['MenuItem']['shortName'];
+    sourceCode: FieldOutputTypes['public']['MenuItem']['sourceCode'];
     updatedAt: FieldOutputTypes['public']['MenuItem']['updatedAt'];
     addOns: public_AddOn[];
     category: public_MenuCategory;
@@ -697,6 +718,7 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Outlet']['updatedAt'];
     company: public_Company;
     days: public_BusinessDay[];
+    imports: public_MenuImport[];
     menu: public_OutletMenuItem[];
     orders: public_Order[];
     slots: public_OutletSlot[];
@@ -704,7 +726,15 @@ export namespace Models {
     stations: public_Station[];
     tables: public_DiningTable[];
     readonly [RelationKeys]?:
-      'company' | 'days' | 'menu' | 'orders' | 'slots' | 'staffLinks' | 'stations' | 'tables';
+      | 'company'
+      | 'days'
+      | 'imports'
+      | 'menu'
+      | 'orders'
+      | 'slots'
+      | 'staffLinks'
+      | 'stations'
+      | 'tables';
   };
   export type public_OutletMenuItem = {
     companyId: FieldOutputTypes['public']['OutletMenuItem']['companyId'];
@@ -850,6 +880,7 @@ export declare const models: {
     KitchenTicketLine: Models.public_KitchenTicketLine;
     MenuCategory: Models.public_MenuCategory;
     MenuImport: Models.public_MenuImport;
+    MenuImportRow: Models.public_MenuImportRow;
     MenuItem: Models.public_MenuItem;
     Order: Models.public_Order;
     OrderItem: Models.public_OrderItem;
@@ -1462,6 +1493,7 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
+                { readonly columns: readonly ['id', 'orderId', 'outletId', 'companyId'] },
                 { readonly columns: readonly ['id', 'outletId', 'companyId'] },
                 { readonly columns: readonly ['orderId', 'stationId'] },
               ];
@@ -1530,6 +1562,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly orderId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly orderItemId: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1565,9 +1603,9 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'KitchenTicketLine_orderItemId_outletId_companyId_idx_9311992f';
-                  readonly prefix: 'KitchenTicketLine_orderItemId_outletId_companyId_idx';
-                  readonly columns: readonly ['orderItemId', 'outletId', 'companyId'];
+                  readonly name: 'KitchenTicketLine_orderItemId_orderId_outletId_company_94290d0a';
+                  readonly prefix: 'KitchenTicketLine_orderItemId_orderId_outletId_company';
+                  readonly columns: readonly ['orderItemId', 'orderId', 'outletId', 'companyId'];
                   readonly unique: false;
                 },
                 {
@@ -1577,9 +1615,9 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'KitchenTicketLine_ticketId_outletId_companyId_idx_4b89d115';
-                  readonly prefix: 'KitchenTicketLine_ticketId_outletId_companyId_idx';
-                  readonly columns: readonly ['ticketId', 'outletId', 'companyId'];
+                  readonly name: 'KitchenTicketLine_ticketId_orderId_outletId_companyId__223ba6bb';
+                  readonly prefix: 'KitchenTicketLine_ticketId_orderId_outletId_companyId_';
+                  readonly columns: readonly ['ticketId', 'orderId', 'outletId', 'companyId'];
                   readonly unique: false;
                 },
               ];
@@ -1588,24 +1626,24 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'KitchenTicketLine';
-                    readonly columns: readonly ['orderItemId', 'outletId', 'companyId'];
+                    readonly columns: readonly ['orderItemId', 'orderId', 'outletId', 'companyId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'OrderItem';
-                    readonly columns: readonly ['id', 'outletId', 'companyId'];
+                    readonly columns: readonly ['id', 'orderId', 'outletId', 'companyId'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'KitchenTicketLine';
-                    readonly columns: readonly ['ticketId', 'outletId', 'companyId'];
+                    readonly columns: readonly ['ticketId', 'orderId', 'outletId', 'companyId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'KitchenTicket';
-                    readonly columns: readonly ['id', 'outletId', 'companyId'];
+                    readonly columns: readonly ['id', 'orderId', 'outletId', 'companyId'];
                   };
                 },
               ];
@@ -1717,6 +1755,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly outletId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly reportJson: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1725,8 +1769,14 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['id', 'companyId'] }];
               indexes: readonly [
+                {
+                  readonly name: 'MenuImport_companyId_createdAt_idx_5377e5d5';
+                  readonly prefix: 'MenuImport_companyId_createdAt_idx';
+                  readonly columns: readonly ['companyId', 'createdAt'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'MenuImport_companyId_idx_33acc5ed';
                   readonly prefix: 'MenuImport_companyId_idx';
@@ -1737,6 +1787,12 @@ type ContractBase = Omit<
                   readonly name: 'MenuImport_createdById_companyId_idx_e0bfe1e0';
                   readonly prefix: 'MenuImport_createdById_companyId_idx';
                   readonly columns: readonly ['createdById', 'companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MenuImport_outletId_companyId_idx_914b2b3a';
+                  readonly prefix: 'MenuImport_outletId_companyId_idx';
+                  readonly columns: readonly ['outletId', 'companyId'];
                   readonly unique: false;
                 },
               ];
@@ -1762,6 +1818,122 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Staff';
+                    readonly columns: readonly ['id', 'companyId'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MenuImport';
+                    readonly columns: readonly ['outletId', 'companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Outlet';
+                    readonly columns: readonly ['id', 'companyId'];
+                  };
+                },
+              ];
+            };
+            readonly MenuImportRow: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly menuImportId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rawDataJson: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceActive: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceKitchen: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceRate: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceRow: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['menuImportId', 'sourceRow'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'MenuImportRow_companyId_menuImportId_idx_7f207816';
+                  readonly prefix: 'MenuImportRow_companyId_menuImportId_idx';
+                  readonly columns: readonly ['companyId', 'menuImportId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MenuImportRow_menuImportId_companyId_idx_ac9f203d';
+                  readonly prefix: 'MenuImportRow_menuImportId_companyId_idx';
+                  readonly columns: readonly ['menuImportId', 'companyId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MenuImportRow';
+                    readonly columns: readonly ['menuImportId', 'companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MenuImport';
                     readonly columns: readonly ['id', 'companyId'];
                   };
                 },
@@ -1837,10 +2009,22 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly portion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly shortName: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -1873,6 +2057,12 @@ type ContractBase = Omit<
                   readonly name: 'MenuItem_companyId_idx_33acc5ed';
                   readonly prefix: 'MenuItem_companyId_idx';
                   readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MenuItem_companyId_sourceCode_idx_ff5b7612';
+                  readonly prefix: 'MenuItem_companyId_sourceCode_idx';
+                  readonly columns: readonly ['companyId', 'sourceCode'];
                   readonly unique: false;
                 },
               ];
@@ -2260,7 +2450,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['id', 'outletId', 'companyId'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['id', 'orderId', 'outletId', 'companyId'] },
+                { readonly columns: readonly ['id', 'outletId', 'companyId'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'OrderItem_cancelledById_companyId_idx_722d0328';
@@ -3433,6 +3626,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MenuImport';
     };
+    readonly MenuImportRow: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MenuImportRow';
+    };
     readonly MenuItem: { readonly namespace: 'public' & NamespaceId; readonly model: 'MenuItem' };
     readonly Order: { readonly namespace: 'public' & NamespaceId; readonly model: 'Order' };
     readonly OrderItem: { readonly namespace: 'public' & NamespaceId; readonly model: 'OrderItem' };
@@ -3979,8 +4176,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id', 'outletId', 'companyId'];
-                  readonly targetFields: readonly ['ticketId', 'outletId', 'companyId'];
+                  readonly localFields: readonly ['id', 'orderId', 'outletId', 'companyId'];
+                  readonly targetFields: readonly ['ticketId', 'orderId', 'outletId', 'companyId'];
                 };
               };
               readonly order: {
@@ -4034,6 +4231,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly orderId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly orderItemId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -4064,8 +4265,13 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['orderItemId', 'outletId', 'companyId'];
-                  readonly targetFields: readonly ['id', 'outletId', 'companyId'];
+                  readonly localFields: readonly [
+                    'orderItemId',
+                    'orderId',
+                    'outletId',
+                    'companyId',
+                  ];
+                  readonly targetFields: readonly ['id', 'orderId', 'outletId', 'companyId'];
                 };
               };
               readonly ticket: {
@@ -4076,8 +4282,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['ticketId', 'outletId', 'companyId'];
-                  readonly targetFields: readonly ['id', 'outletId', 'companyId'];
+                  readonly localFields: readonly ['ticketId', 'orderId', 'outletId', 'companyId'];
+                  readonly targetFields: readonly ['id', 'orderId', 'outletId', 'companyId'];
                 };
               };
             };
@@ -4087,6 +4293,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly companyId: { readonly column: 'companyId' };
                 readonly id: { readonly column: 'id' };
+                readonly orderId: { readonly column: 'orderId' };
                 readonly orderItemId: { readonly column: 'orderItemId' };
                 readonly outletId: { readonly column: 'outletId' };
                 readonly quantity: { readonly column: 'quantity' };
@@ -4180,6 +4387,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly outletId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly reportJson: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4210,6 +4421,29 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id', 'companyId'];
                 };
               };
+              readonly outlet: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Outlet';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['outletId', 'companyId'];
+                  readonly targetFields: readonly ['id', 'companyId'];
+                };
+              };
+              readonly rows: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MenuImportRow';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id', 'companyId'];
+                  readonly targetFields: readonly ['menuImportId', 'companyId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'MenuImport';
@@ -4221,7 +4455,87 @@ type ContractBase = Omit<
                 readonly fileHash: { readonly column: 'fileHash' };
                 readonly fileName: { readonly column: 'fileName' };
                 readonly id: { readonly column: 'id' };
+                readonly outletId: { readonly column: 'outletId' };
                 readonly reportJson: { readonly column: 'reportJson' };
+              };
+            };
+          };
+          readonly MenuImportRow: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly menuImportId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly rawDataJson: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceActive: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceKitchen: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceRate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceRow: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly menuImport: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MenuImport';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['menuImportId', 'companyId'];
+                  readonly targetFields: readonly ['id', 'companyId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MenuImportRow';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly id: { readonly column: 'id' };
+                readonly menuImportId: { readonly column: 'menuImportId' };
+                readonly rawDataJson: { readonly column: 'rawDataJson' };
+                readonly reason: { readonly column: 'reason' };
+                readonly sourceActive: { readonly column: 'sourceActive' };
+                readonly sourceCode: { readonly column: 'sourceCode' };
+                readonly sourceKitchen: { readonly column: 'sourceKitchen' };
+                readonly sourceRate: { readonly column: 'sourceRate' };
+                readonly sourceRow: { readonly column: 'sourceRow' };
+                readonly status: { readonly column: 'status' };
               };
             };
           };
@@ -4267,8 +4581,16 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly portion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly shortName: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceCode: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly updatedAt: {
@@ -4363,7 +4685,9 @@ type ContractBase = Omit<
                 readonly isActive: { readonly column: 'isActive' };
                 readonly isCombo: { readonly column: 'isCombo' };
                 readonly name: { readonly column: 'name' };
+                readonly portion: { readonly column: 'portion' };
                 readonly shortName: { readonly column: 'shortName' };
+                readonly sourceCode: { readonly column: 'sourceCode' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -4706,8 +5030,13 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id', 'outletId', 'companyId'];
-                  readonly targetFields: readonly ['orderItemId', 'outletId', 'companyId'];
+                  readonly localFields: readonly ['id', 'orderId', 'outletId', 'companyId'];
+                  readonly targetFields: readonly [
+                    'orderItemId',
+                    'orderId',
+                    'outletId',
+                    'companyId',
+                  ];
                 };
               };
             };
@@ -4871,6 +5200,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'BusinessDay';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id', 'companyId'];
+                  readonly targetFields: readonly ['outletId', 'companyId'];
+                };
+              };
+              readonly imports: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MenuImport';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {

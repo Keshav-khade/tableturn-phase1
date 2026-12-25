@@ -17,11 +17,15 @@ function readLines(items: unknown): Line[] {
         throw new HttpError(400, "items me 1 se 50 lines honi chahiye");
     }
     return items.map((raw) => {
-        const { outletMenuItemId, quantity, note } = (raw ?? {}) as Record<string, unknown>;
+        const { outletMenuItemId, quantity, note, addOnIds = [] } = (raw ?? {}) as Record<string, unknown>;
+        if (!Array.isArray(addOnIds) || addOnIds.length > 10 || !addOnIds.every(isId)) {
+            throw new HttpError(400, "addOnIds me choice ids ki list honi chahiye");
+        }
         if (!isId(outletMenuItemId) || !isId(quantity) || quantity > 100) {
             throw new HttpError(400, "Har item me outletMenuItemId aur quantity (1-100) chahiye");
         }
-        return { outletMenuItemId, quantity, note: typeof note === "string" ? note.slice(0, 200) : null };
+        return { outletMenuItemId, quantity, note: typeof note === "string" ? note.slice(0, 200) : null,
+            addOnIds: [...new Set(addOnIds as number[])] };
     });
 }
 

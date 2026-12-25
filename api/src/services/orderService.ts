@@ -10,7 +10,7 @@ export type Source = "COUNTER" | "CAPTAIN" | "TABLE_QR" | "ORDER_DESK";
 export type Status = "PLACED" | "ACCEPTED" | "PREPARING" | "READY" | "COMPLETED" | "CANCELLED";
 export type PaymentMode = "CASH" | "UPI" | "CARD";
 export type CancelReason = "GUEST_CHANGED_MIND" | "WRONG_ENTRY" | "ITEM_NOT_AVAILABLE" | "DELAY" | "OTHER";
-export interface Line { outletMenuItemId: number; quantity: number; note: string | null }
+export interface Line { outletMenuItemId: number; quantity: number; note: string | null; addOnIds: number[] }
 export interface Staff { id: number; companyId: number; role: Role }
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -22,7 +22,7 @@ export const SOURCE_ROLES: Record<Exclude<Source, "TABLE_QR">, Role[]> = {
 };
 
 // BRD rule 4: din 6:00 se shuru. India time = UTC + 5:30
-function clock() {
+export function clock() {
     const fake = process.env["ALLOW_LOCAL_DB_TESTS"] === "true" ? process.env["FAKE_NOW"] : undefined;
     const now = fake ? new Date(fake) : new Date();
     const ist = new Date(now.getTime() + 330 * 60_000);
@@ -119,13 +119,19 @@ export async function orderDetails(companyId: number, orderId: number) {
     const order = await db.orm.public.Order.where({ id: orderId, companyId }).first();
     if (!order) throw new HttpError(404, "Order not found");
     const items = await db.orm.public.OrderItem.where({ orderId, companyId }).all();
+    const addOns = await db.orm.public.OrderItemAddOn.where({ companyId, outletId: order.outletId }).where((a) => a.orderItemId.in(items.map((i) => i.id))).all();
     return {
         id: order.id, outletId: order.outletId, source: order.source, status: order.status,
         tokenNumber: order.tokenNumber, totalPaise: order.totalPaise,
-        items: items.map((i) => ({
-            name: i.itemName, quantity: i.quantity, unitPricePaise: i.unitPricePaise,
-            lineTotalPaise: i.unitPricePaise * i.quantity, note: i.note,
-        })),
+        items: items.map((i) => {
+            const choices = addOns.filter((a) => a.orderItemId === i.id);
+            const extra = choices.reduce((sum, a) => sum + a.pricePaise, 0);
+            return {
+                name: i.itemName, quantity: i.quantity, unitPricePaise: i.unitPricePaise,
+                choices: choices.map((a) => ({ name: a.name, pricePaise: a.pricePaise })),
+                lineTotalPaise: (i.unitPricePaise + extra) * i.quantity, note: i.note,
+            };
+        }),
     };
 }
 
@@ -171,7 +177,14 @@ export async function createOrder(input: {
                 }
                 stockNeeded.set(id, { qty: (stockNeeded.get(id)?.qty ?? 0) + need.qty, limit: need.limit });
             }
-            prepared.push({ line, item, menu });
+            // choice usi item ka ho; price database se
+            const choices = [];
+            for (const id of line.addOnIds) {
+                const addOn = await orm.AddOn.where({ id, companyId, menuItemId: menu.id, isActive: true }).first();
+                if (!addOn) throw new HttpError(400, `${menu.name}: ye choice available nahi`);
+                choices.push(addOn);
+            }
+            prepared.push({ line, item, menu, choices });
         }
 
         for (const [id, need] of [...stockNeeded].sort((a, b) => a[0] - b[0])) {
@@ -209,14 +222,21 @@ export async function createOrder(input: {
             status: waits ? "PLACED" : "ACCEPTED",
             paymentMode: input.paymentMode,
             createdById: staffId,
-            totalPaise: prepared.reduce((sum, p) => sum + p.item.pricePaise * p.line.quantity, 0),
+            totalPaise: prepared.reduce((sum, p) =>
+                sum + (p.item.pricePaise + p.choices.reduce((t, c) => t + c.pricePaise, 0)) * p.line.quantity, 0),
         });
-        for (const { line, item, menu } of prepared) {
-            await orm.OrderItem.create({
+        for (const { line, item, menu, choices } of prepared) {
+            const orderItem = await orm.OrderItem.create({
                 companyId, outletId, orderId: order.id, outletMenuItemId: item.id,
                 itemName: menu.name, unitPricePaise: item.pricePaise, gstRateBp: menu.gstRateBp,
                 quantity: line.quantity, note: line.note,
             });
+            for (const choice of choices) {
+                await orm.OrderItemAddOn.create({
+                    companyId, outletId, orderItemId: orderItem.id, addOnId: choice.id,
+                    name: choice.name, pricePaise: choice.pricePaise,
+                });
+            }
         }
         if (!waits) await createTickets(tx, companyId, outletId, order.id);
         return { id: order.id, created: true };
