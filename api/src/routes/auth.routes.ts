@@ -1,16 +1,14 @@
-
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { db } from "./prisma/db.js";
+import { db } from "../prisma/db.js";
+import { JWT_SECRET } from "../config.js";
 
 const router = Router();
 
-const JWT_SECRET = process.env.JWT_SECRET;
-
-if (!JWT_SECRET || JWT_SECRET.length < 32) {
-    throw new Error("Valid JWT_SECRET is required");
-}
+// [NAYA] 5 galat password = 15 minute lock
+const MAX_FAILED = 5;
+const LOCK_MS = 15 * 60 * 1000;
 
 router.post("/login", async (req, res) => {
     try {
@@ -30,15 +28,14 @@ router.post("/login", async (req, res) => {
             });
         }
 
+        const invalid = () =>
+            res.status(401).json({ message: "Invalid credentials" });
+
         const company = await db.orm.public.Company
             .where({ slug: companySlug.trim().toLowerCase() })
             .first();
 
-        if (!company) {
-            return res.status(401).json({
-                message: "Invalid credentials",
-            });
-        }
+        if (!company) return invalid();
 
         const staff = await db.orm.public.Staff
             .where({
@@ -48,28 +45,39 @@ router.post("/login", async (req, res) => {
             })
             .first();
 
-        if (!staff) {
-            return res.status(401).json({
-                message: "Invalid credentials",
-            });
+        if (!staff) return invalid();
+
+        // [NAYA] lock ke dauran sahi password bhi nahi chalega
+        if (staff.lockedUntil && new Date(staff.lockedUntil).getTime() > Date.now()) {
+            return invalid();
         }
 
-        const validPassword = await bcrypt.compare(
-            password,
-            staff.passwordHash
-        );
+        const staffRow = db.orm.public.Staff.where({
+            id: staff.id,
+            companyId: staff.companyId,
+        });
 
-        if (!validPassword) {
-            return res.status(401).json({
-                message: "Invalid credentials",
+        if (!(await bcrypt.compare(password, staff.passwordHash))) {
+            const failed = staff.failedLoginCount + 1;
+            const lock = failed >= MAX_FAILED;
+
+            await staffRow.updateFirst({
+                failedLoginCount: lock ? 0 : failed,
+                lockedUntil: lock ? new Date(Date.now() + LOCK_MS) : null,
             });
+
+            return invalid();
+        }
+
+        if (staff.failedLoginCount > 0 || staff.lockedUntil) {
+            await staffRow.updateFirst({ failedLoginCount: 0, lockedUntil: null });
         }
 
         const token = jwt.sign(
             {
                 staffId: staff.id,
                 companyId: staff.companyId,
-                role: staff.role,
+                tokenVersion: staff.tokenVersion, // [NAYA]
             },
             JWT_SECRET,
             {
@@ -93,10 +101,7 @@ router.post("/login", async (req, res) => {
         });
     } catch (error) {
         console.error("Login error:", error);
-
-        return res.status(500).json({
-            message: "Internal server error",
-        });
+        return res.status(500).json({ message: "Internal server error" });
     }
 });
 

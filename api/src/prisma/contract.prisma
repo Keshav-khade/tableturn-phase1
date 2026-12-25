@@ -1,18 +1,99 @@
-
 // use prisma-8
+
+// ================= BADLAAV KA SAAR =================
+// [PURANA] = table pehle se thi    [BADLA] = usme change kiya    [NAYA] = nayi cheez
+// Niyam 1: outlet ke data wali har table me companyId + outletId dono hain.
+// Niyam 2: foreign key me companyId/outletId saath jata hai, taaki ek outlet ka
+//          record doosre outlet ke record se jud hi na sake.
+// Dhyan: ye sirf GALAT JODNE ko rokta hai. Kaun kya PADH sakta hai, wo API code
+//        (outlet middleware) me check karna zaroori hai.
+// R.. = BRD ka requirement number. [BRD] = BRD padhne ke baad joda/badla.
+// Paisa hamesha paise me Int hai (Rs 45.50 = 4550), taaki rounding ki galti na ho.
 
 capabilities {
   +postgres17
   +postgresDriver
 }
 
+// ================= FIXED VALUES (enum) =================
+// [NAYA] enum: galat spelling wali value database me save hi nahi hogi.
+
+enum Role {
+  @@type("pg/text@1")
+  ADMIN           // poori company
+  OUTLET_MANAGER  // apne outlet ka staff, menu availability, reports
+  CASHIER         // counter order aur payment
+  CAPTAIN         // waiter: table ka order
+  KITCHEN_STATION // apne station ke items ka status
+  HEAD_CHEF       // sabhi outlets ki kitchen
+  VIEWER          // sirf dekhna
+}
+
+// [BRD] website order scope me nahi (BRD 5.1, A.3), isliye hata diya
+enum OrderSource {
+  @@type("pg/text@1")
+  TABLE_QR
+  COUNTER
+  CAPTAIN
+  ORDER_DESK // [TASK] order desk (phone / bahar ke order)
+}
+
+enum OrderStatus {
+  @@type("pg/text@1")
+  PLACED     // QR order captain confirm ka wait (open point 1)
+  ACCEPTED
+  PREPARING
+  READY
+  COMPLETED  // collect / serve ho gaya; dobara call nahi hoga (R20)
+  CANCELLED
+}
+
+enum TicketStatus {
+  @@type("pg/text@1")
+  OPEN
+  READY
+  CANCELLED
+}
+
+// [BRD] R11: sirf payment ka tareeka record hota hai, paisa system nahi leta
+enum PaymentMode {
+  @@type("pg/text@1")
+  CASH
+  UPI
+  CARD
+}
+
+enum Slot {
+  @@type("pg/text@1")
+  BREAKFAST
+  LUNCH
+  EVENING
+  DINNER
+}
+
+// [BRD] rule 7: OTHER me note zaroori (code me check karo)
+enum CancelReason {
+  @@type("pg/text@1")
+  GUEST_CHANGED_MIND
+  WRONG_ENTRY
+  ITEM_NOT_AVAILABLE
+  DELAY
+  OTHER
+}
+
+// ================= COMPANY / OUTLET =================
+
+// [PURANA] Restaurant company ([NAYA] sirf menu wale relations: categories, menuItems)
 model Company {
-  id        Int      @id @default(autoincrement())
-  name      String
-  slug      String   @unique
-  outlets   Outlet[]
-  staff     Staff[]
-  menuItems MenuItem[]
+  id         Int            @id @default(autoincrement())
+  name       String
+  slug       String         @unique
+  fssaiNo    String? // [SLIP] receipt par FSSAI licence number
+  outlets    Outlet[]
+  staff      Staff[]
+  categories MenuCategory[]
+  menuItems  MenuItem[]
+  imports    MenuImport[]
 
   createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
@@ -20,156 +101,468 @@ model Company {
   @@index([name])
 }
 
+// [BADLA] isActive joda, faltu index hataya (unique index wahi kaam karta hai)
 model Outlet {
   id        Int @id @default(autoincrement())
   companyId Int
   name      String
   code      String
+  isActive  Boolean @default(true) // [NAYA] outlet band karna ho to delete nahi karna
 
-  company    Company @relation(fields: [companyId], references: [id])
+  address   String? // [BRD] slip par chahiye
+  gstin     String?
+  qrNeedsCaptain Boolean @default(true) // open point 1; client jo bole
+
+  company    Company          @relation(fields: [companyId], references: [id])
   stations   Station[]
   staffLinks StaffOutlet[]
-  menuPrices MenuOutlet[]
+  menu       OutletMenuItem[]
+  tables     DiningTable[]
+  slots      OutletSlot[]
+  days       BusinessDay[]
+  orders     Order[]
 
   createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 
   @@unique([id, companyId])
   @@unique([companyId, code])
-  @@index([companyId])
 }
 
+// [BRD] R7: har outlet ke apne slot time. Minute raat 12 se: 7:00 = 420
+model OutletSlot {
+  id        Int  @id @default(autoincrement())
+  companyId Int
+  outletId  Int
+  slot      Slot
+  startMin  Int
+  endMin    Int
+
+  outlet Outlet @relation(fields: [outletId, companyId], references: [id, companyId])
+
+  @@unique([outletId, slot])
+}
+
+// [BADLA] ek naya unique joda, taaki menu aur order item sahi outlet ke station se hi judein
 model Station {
-  id             Int @id @default(autoincrement())
+  id             Int     @id @default(autoincrement())
   companyId      Int
   outletId       Int
   name           String
-  stationKeyHash String?
+  stationKeyHash String? // kitchen screen ka login key (sirf hash rakhna)
   isActive       Boolean @default(true)
 
-  outlet Outlet @relation(
-    fields: [outletId, companyId],
-    references: [id, companyId]
-  )
-
-  menuItems MenuOutlet[]
+  outlet     Outlet           @relation(fields: [outletId, companyId], references: [id, companyId])
+  menuItems  OutletMenuItem[]
+  tickets    KitchenTicket[]
+  keyVersion Int             @default(0) // [BRD] R2: badhao to screen ka purana login band
 
   createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 
-  @@unique([id, outletId, companyId])
+  @@unique([id, outletId, companyId]) // [NAYA]
   @@unique([outletId, name])
   @@index([companyId, outletId])
 }
 
+// ================= STAFF / LOGIN =================
+
+// [BADLA] role ab enum hai, aur login safety ke 3 field jode
 model Staff {
-  id           Int @id @default(autoincrement())
+  id           Int     @id @default(autoincrement())
   companyId    Int
   name         String
-  email        String
-  passwordHash String
-  role         String
+  email        String  // code me hamesha lowercase karke save karna
+  passwordHash String  // bcrypt hash, asli password kabhi nahi
+  role         Role
   isActive     Boolean @default(true)
 
-  company Company @relation(
-    fields: [companyId],
-    references: [id]
-  )
+  // [NAYA] in teeno ka logic login code me likhna padega
+  failedLoginCount Int       @default(0) // galat password ki ginti
+  lockedUntil      DateTime?             // zyada galti par kuch der lock
+  tokenVersion     Int       @default(0) // badhao to purane saare token band
 
-  outletLinks StaffOutlet[]
+  company         Company        @relation(fields: [companyId], references: [id])
+  outletLinks     StaffOutlet[]
+  ordersCreated   Order[]        @relation("OrderCreatedBy")
+  ordersConfirmed Order[]        @relation("OrderConfirmedBy")
+  ordersCancelled Order[]        @relation("OrderCancelledBy")
+  linesCancelled  OrderItem[]
+  sessionsClosed  TableSession[]
+  soldOutMarked   SoldOutEvent[]
+  daysClosed      BusinessDay[]  @relation("DayClosedBy")
+  daysOpened      BusinessDay[]  @relation("DayOpenedBy")
+  imports         MenuImport[]
 
   createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 
   @@unique([id, companyId])
   @@unique([companyId, email])
-  @@index([companyId])
 }
 
+// [BADLA] R1: ek staff ka ek hi outlet. ADMIN, HEAD_CHEF, VIEWER ko row
+// zaroori nahi; wo sab outlets dekhte hain
 model StaffOutlet {
   id        Int @id @default(autoincrement())
   companyId Int
   staffId   Int
   outletId  Int
 
-  staff Staff @relation(
-    fields: [staffId, companyId],
-    references: [id, companyId]
-  )
-
-  outlet Outlet @relation(
-    fields: [outletId, companyId],
-    references: [id, companyId]
-  )
+  staff  Staff  @relation(fields: [staffId, companyId], references: [id, companyId])
+  outlet Outlet @relation(fields: [outletId, companyId], references: [id, companyId])
 
   createdAt DateTime @default(now()) @onCreate(now())
 
-  @@unique([staffId, outletId])
+  @@unique([staffId]) // [BRD] pehle [staffId, outletId] tha
   @@index([companyId, outletId])
+}
+
+// ================= MENU =================
+// Item company me ek baar; har outlet apna price, time aur limit rakhta hai.
+
+model MenuCategory {
+  id            Int    @id @default(autoincrement())
+  companyId     Int
+  name          String
+  targetMinutes Int    @default(8) // [BRD] R25: isse zyada to warning colour
+
+  company Company    @relation(fields: [companyId], references: [id])
+  items   MenuItem[]
+
+  @@unique([id, companyId])
+  @@unique([companyId, name])
 }
 
 model MenuItem {
-  id            Int @id @default(autoincrement())
-  companyId     Int
-  itemCode      String
-  name          String
-  category      String
-  sourceRow     Int
-  sourceKitchen String
-  timing        String?
-  portion       String?
-  choices       String?
-  comboItems    String?
-  gstRate       String?
-  dailyLimit    String?
-  sourceActive  String?
-  isActive      Boolean @default(false)
+  id         Int     @id @default(autoincrement())
+  companyId  Int
+  categoryId Int
+  code       String  // AF1001; file me kuch code do items par hain
+  name       String
+  shortName  String  // [BRD] R5: kitchen screen par
+  gstRateBp  Int     // [BRD] 500 = 5%. Price me GST shamil
+  isCombo    Boolean @default(false) // [BRD] R8
+  isActive   Boolean @default(true)
 
-  company Company @relation(
-    fields: [companyId],
-    references: [id]
-  )
+  company  Company          @relation(fields: [companyId], references: [id])
+  category MenuCategory     @relation(fields: [categoryId, companyId], references: [id, companyId])
+  outlets  OutletMenuItem[]
+  parts    ComboPart[]      @relation("ComboOf")
+  usedIn   ComboPart[]      @relation("PartOf")
+  addOns   AddOn[]
 
-  outletPrices MenuOutlet[]
-
-  createdAt DateTime @default(now()) @onCreate(now())
+  createdAt DateTime         @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 
   @@unique([id, companyId])
-  @@unique([companyId, sourceRow])
-  @@index([companyId, itemCode])
-  @@index([companyId, category])
+  @@unique([companyId, code])
+  @@index([categoryId])
 }
 
-model MenuOutlet {
-  id         Int @id @default(autoincrement())
+// [BRD] R8: combo kin items se bana hai
+model ComboPart {
+  id          Int @id @default(autoincrement())
+  companyId   Int
+  comboItemId Int
+  partItemId  Int
+  quantity    Int @default(1)
+
+  combo MenuItem @relation("ComboOf", fields: [comboItemId, companyId], references: [id, companyId])
+  part  MenuItem @relation("PartOf", fields: [partItemId, companyId], references: [id, companyId])
+
+  @@unique([comboItemId, partItemId])
+}
+
+// [BRD] R9: extra ghee, no onion
+model AddOn {
+  id         Int     @id @default(autoincrement())
   companyId  Int
   menuItemId Int
-  outletId   Int
-  stationId  Int?
-  pricePaise Int?
-  sourceRate String?
-  isAvailable Boolean @default(false)
+  name       String
+  pricePaise Int     @default(0)
+  isActive   Boolean @default(true)
 
-  menuItem MenuItem @relation(
-    fields: [menuItemId, companyId],
-    references: [id, companyId]
-  )
+  menuItem MenuItem         @relation(fields: [menuItemId, companyId], references: [id, companyId])
+  used     OrderItemAddOn[]
 
-  outlet Outlet @relation(
-    fields: [outletId, companyId],
-    references: [id, companyId]
-  )
+  @@unique([id, companyId])
+  @@unique([menuItemId, name])
+}
 
-  station Station? @relation(
-    fields: [stationId, outletId, companyId],
-    references: [id, outletId, companyId]
-  )
+// Outlet ka menu. Row nahi = us outlet me nahi bikta
+model OutletMenuItem {
+  id          Int     @id @default(autoincrement())
+  companyId   Int
+  outletId    Int
+  menuItemId  Int
+  stationId   Int?    // combo me khali (parts ka station lagta hai)
+  pricePaise  Int
+  dailyLimit  Int?    // [BRD] R28: khali = limit nahi
+  isAvailable Boolean @default(true)
+  sellAlone   Boolean @default(true) // [MENU] false = sirf combo ka part, menu me mat dikhao
 
-  createdAt DateTime @default(now()) @onCreate(now())
+  outlet     Outlet               @relation(fields: [outletId, companyId], references: [id, companyId])
+  menuItem   MenuItem             @relation(fields: [menuItemId, companyId], references: [id, companyId])
+  station    Station?             @relation(fields: [stationId, outletId, companyId], references: [id, outletId, companyId])
+  slots      OutletMenuItemSlot[]
+  stockDays  ItemDayStock[]
+  soldOuts   SoldOutEvent[]
+  orderItems OrderItem[]
+
   updatedAt temporal.UpdatedAt
 
-  @@unique([menuItemId, outletId])
-  @@index([companyId, outletId])
-  @@index([companyId, stationId])
+  @@unique([id, outletId, companyId])
+  @@unique([outletId, menuItemId])
+  @@index([stationId])
+}
+
+// [BRD] R7: item kis slot me bikega. "ALL DAY" = chaaron rows
+model OutletMenuItemSlot {
+  id               Int  @id @default(autoincrement())
+  companyId        Int
+  outletId         Int
+  outletMenuItemId Int
+  slot             Slot
+
+  item OutletMenuItem @relation(fields: [outletMenuItemId, outletId, companyId], references: [id, outletId, companyId])
+
+  @@unique([outletMenuItemId, slot])
+}
+
+// [BRD] R16, R28, R30: order ke transaction me ek hi conditional UPDATE se
+// soldQty badhao (soldQty + qty <= limitQty), tab limit se zyada nahi bikega
+model ItemDayStock {
+  id               Int    @id @default(autoincrement())
+  companyId        Int
+  outletId         Int
+  outletMenuItemId Int
+  businessDate     String
+  limitQty         Int?   // manager din me badha sakta hai
+  soldQty          Int    @default(0)
+
+  item OutletMenuItem @relation(fields: [outletMenuItemId, outletId, companyId], references: [id, outletId, companyId])
+
+  @@unique([outletMenuItemId, businessDate])
+}
+
+// [BRD] R27, R31: us slot ke liye kab aur kisne sold out kiya
+model SoldOutEvent {
+  id               Int       @id @default(autoincrement())
+  companyId        Int
+  outletId         Int
+  outletMenuItemId Int
+  businessDate     String
+  slot             Slot
+  markedById       Int
+  undoneAt         DateTime?
+
+  item     OutletMenuItem @relation(fields: [outletMenuItemId, outletId, companyId], references: [id, outletId, companyId])
+  markedBy Staff          @relation(fields: [markedById, companyId], references: [id, companyId])
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([outletId, businessDate])
+}
+
+// ================= TABLE / DIN / ORDER =================
+
+model DiningTable {
+  id          Int     @id @default(autoincrement())
+  companyId   Int
+  outletId    Int
+  label       String  // Adyar 1-18, Anna Nagar 1-22
+  qrTokenHash String? @unique // QR me random token; DB me sirf SHA-256 hash
+  isActive    Boolean @default(true)
+
+  outlet   Outlet         @relation(fields: [outletId, companyId], references: [id, companyId])
+  sessions TableSession[]
+
+  @@unique([id, outletId, companyId])
+  @@unique([outletId, label])
+}
+
+// [BRD] R12: table khulne se band hone tak ke saare rounds
+model TableSession {
+  id         Int       @id @default(autoincrement())
+  companyId  Int
+  outletId   Int
+  tableId    Int
+  openKey    Int?      @unique // khuli ho to = tableId, band par null: ek table, ek khuli session
+  closedAt   DateTime?
+  closedById Int?
+
+  table    DiningTable @relation(fields: [tableId, outletId, companyId], references: [id, outletId, companyId])
+  closedBy Staff?      @relation(fields: [closedById, companyId], references: [id, companyId])
+  orders   Order[]
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@unique([id, outletId, companyId])
+  @@index([tableId])
+}
+
+// [BRD] R17, R33, rule 4: din 6:00 se agle din 5:59 tak (India time)
+model BusinessDay {
+  id           Int       @id @default(autoincrement())
+  companyId    Int
+  outletId     Int
+  businessDate String    // "2026-12-23"
+  lastToken    Int       @default(0) // transaction me +1 karke token lo
+  openedById   Int? // [SLIP] day close sheet: Opened by
+  closedAt     DateTime?
+  closedById   Int?
+  summaryJson  String?   // close par summary freeze
+
+  outlet   Outlet @relation(fields: [outletId, companyId], references: [id, companyId])
+  closedBy Staff? @relation("DayClosedBy", fields: [closedById, companyId], references: [id, companyId])
+  openedBy Staff? @relation("DayOpenedBy", fields: [openedById, companyId], references: [id, companyId])
+
+  @@unique([outletId, businessDate])
+}
+
+// Har order, chahe kahin se aaye, isi table me
+model Order {
+  id             Int          @id @default(autoincrement())
+  companyId      Int
+  outletId       Int
+  businessDate   String
+  source         OrderSource
+  status         OrderStatus  @default(PLACED)
+  tokenNumber    Int?         // [BRD] R17: counter order ka token
+  tableSessionId Int?         // captain / QR order
+  paymentMode    PaymentMode?
+  totalPaise     Int          @default(0) // server calculate karega (R14)
+
+  createdById   Int? // QR me khali
+  confirmedById Int?
+
+  readyAt     DateTime? // R18: saare tickets ready hone par
+  completedAt DateTime?
+
+  cancelReason  CancelReason?
+  cancelNote    String?
+  cancelledById Int?
+
+  clientRequestId String // double click / retry se do order na banein
+
+  // BRD me nahi: net band hone par parchi wale order ke liye (client se pucho)
+  paperSlipNo String?
+  isLateEntry Boolean @default(false)
+
+  outlet      Outlet          @relation(fields: [outletId, companyId], references: [id, companyId])
+  session     TableSession?   @relation(fields: [tableSessionId, outletId, companyId], references: [id, outletId, companyId])
+  createdBy   Staff?          @relation("OrderCreatedBy", fields: [createdById, companyId], references: [id, companyId])
+  confirmedBy Staff?          @relation("OrderConfirmedBy", fields: [confirmedById, companyId], references: [id, companyId])
+  cancelledBy Staff?          @relation("OrderCancelledBy", fields: [cancelledById, companyId], references: [id, companyId])
+  items       OrderItem[]
+  tickets     KitchenTicket[]
+
+  createdAt DateTime         @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  @@unique([id, outletId, companyId])
+  @@unique([outletId, businessDate, tokenNumber])
+  @@unique([outletId, clientRequestId])
+  @@unique([outletId, businessDate, paperSlipNo])
+  @@index([companyId, outletId, businessDate])
+}
+
+// Bill ki line (combo yahan ek hi line, rule 3)
+model OrderItem {
+  id               Int    @id @default(autoincrement())
+  companyId        Int
+  outletId         Int
+  orderId          Int
+  outletMenuItemId Int
+  itemName         String // order ke time ka naam, price, GST
+  unitPricePaise   Int
+  gstRateBp        Int
+  quantity         Int
+  note             String? // [SLIP] kitchen ticket par note
+
+  // [BRD] R15: ek line bhi cancel ho sakti hai
+  cancelledAt   DateTime?
+  cancelReason  CancelReason?
+  cancelNote    String?
+  cancelledById Int?
+
+  order       Order               @relation(fields: [orderId, outletId, companyId], references: [id, outletId, companyId])
+  menuItem    OutletMenuItem      @relation(fields: [outletMenuItemId, outletId, companyId], references: [id, outletId, companyId])
+  cancelledBy Staff?              @relation(fields: [cancelledById, companyId], references: [id, companyId])
+  addOns      OrderItemAddOn[]
+  ticketLines KitchenTicketLine[]
+
+  @@unique([id, outletId, companyId])
+  @@index([orderId])
+}
+
+model OrderItemAddOn {
+  id          Int    @id @default(autoincrement())
+  companyId   Int
+  outletId    Int
+  orderItemId Int
+  addOnId     Int
+  name        String
+  pricePaise  Int
+
+  orderItem OrderItem @relation(fields: [orderItemId, outletId, companyId], references: [id, outletId, companyId])
+  addOn     AddOn     @relation(fields: [addOnId, companyId], references: [id, companyId])
+
+  @@unique([orderItemId, addOnId])
+}
+
+// [BRD] R22-R24: ek order, har station ka ek ticket
+model KitchenTicket {
+  id        Int          @id @default(autoincrement())
+  companyId Int
+  outletId  Int
+  orderId   Int
+  stationId Int
+  status    TicketStatus @default(OPEN)
+  readyAt   DateTime?    // 1 minute ke andar hi wapas
+  recalled  Boolean      @default(false) // sirf ek baar
+
+  order   Order               @relation(fields: [orderId, outletId, companyId], references: [id, outletId, companyId])
+  station Station             @relation(fields: [stationId, outletId, companyId], references: [id, outletId, companyId])
+  lines   KitchenTicketLine[]
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@unique([id, outletId, companyId])
+  @@unique([orderId, stationId])
+  @@index([outletId, stationId, status])
+}
+
+// [BRD] combo ke parts yahan alag station par jate hain
+model KitchenTicketLine {
+  id          Int    @id @default(autoincrement())
+  companyId   Int
+  outletId    Int
+  ticketId    Int
+  orderItemId Int
+  shortName   String
+  quantity    Int
+
+  ticket    KitchenTicket @relation(fields: [ticketId, outletId, companyId], references: [id, outletId, companyId])
+  orderItem OrderItem     @relation(fields: [orderItemId, outletId, companyId], references: [id, outletId, companyId])
+
+  @@index([ticketId])
+}
+
+// ================= MENU FILE LOAD =================
+
+// [BRD] R34-R36: load ka record aur 145 rows ki report
+model MenuImport {
+  id          Int     @id @default(autoincrement())
+  companyId   Int
+  createdById Int
+  fileName    String
+  fileHash    String
+  reportJson  String? // har row: loaded / corrected / left out + reason
+
+  company   Company @relation(fields: [companyId], references: [id])
+  createdBy Staff   @relation(fields: [createdById, companyId], references: [id, companyId])
+
+  createdAt DateTime @default(now()) @onCreate(now())
 }

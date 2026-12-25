@@ -1,17 +1,12 @@
-
 import type { Response, NextFunction } from "express";
 import type { AuthenticatedRequest } from "./authenticate.js";
+import type { Role } from "../roles.js";
 
-export function authorize(...allowedRoles: string[]) {
-    return (
-        req: AuthenticatedRequest,
-        res: Response,
-        next: NextFunction
-    ) => {
+// updations -> string[] ki jagah Role[]
+export function authorize(...allowedRoles: Role[]) {
+    return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
         if (!req.staff) {
-            return res.status(401).json({
-                message: "Authentication required",
-            });
+            return res.status(401).json({ message: "Authentication required" });
         }
 
         if (!allowedRoles.includes(req.staff.role)) {
@@ -19,7 +14,6 @@ export function authorize(...allowedRoles: string[]) {
                 message: "Access denied: insufficient permissions",
             });
         }
-
         next();
     };
 }

@@ -1,9 +1,9 @@
-
 import express from "express";
 import path from "node:path";
 
-import authRouter from "./auth.js";
-import outletRouter from "./routes/outlets.js";
+import authRouter from "./routes/auth.routes.js";
+import outletRouter from "./routes/outlets.routes.js";
+import orderRouter from "./routes/orders.routes.js";
 import menuRouter from "./routes/menu.js";
 
 const app = express();
@@ -37,5 +37,12 @@ if (
     );
   });
 }
+
+// BRD A.3 ke fixed address
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/orders", orderRouter);
+app.get("/api/v1/health", (_req, res) => {
+    res.status(200).json({ status: "ok" });
+});
 
 export default app;

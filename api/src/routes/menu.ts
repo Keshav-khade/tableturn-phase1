@@ -37,17 +37,15 @@ router.get(
         .all();
 
       const menuItems = items
-        .sort((a, b) => a.sourceRow - b.sourceRow)
+        .sort((a, b) => a.id - b.id)
         .map(item => ({
           id: item.id,
-          itemCode: item.itemCode,
+          code: item.code,
           name: item.name,
-          category: item.category,
-          sourceRow: item.sourceRow,
-          kitchen: item.sourceKitchen,
-          timing: item.timing,
-          portion: item.portion,
-          choices: item.choices,
+          shortName: item.shortName,
+          categoryId: item.categoryId,
+          gstRateBp: item.gstRateBp,
+          isCombo: item.isCombo,
           isActive: item.isActive,
         }));
 
@@ -106,7 +104,7 @@ router.get(
         });
       }
 
-      const prices = await db.orm.public.MenuOutlet
+      const prices = await db.orm.public.OutletMenuItem
         .where({
           companyId,
           menuItemId,
@@ -145,11 +143,9 @@ router.get(
           kitchenStation: station?.name ?? null,
           stationActive: station?.isActive ?? false,
           pricePaise: price.pricePaise,
-          priceINR:
-            price.pricePaise === null
-              ? null
-              : price.pricePaise / 100,
-          sourceRate: price.sourceRate,
+          priceINR: price.pricePaise / 100,
+          dailyLimit: price.dailyLimit,
+          sellAlone: price.sellAlone,
           isAvailable: price.isAvailable,
         };
       });
@@ -157,18 +153,12 @@ router.get(
       return res.status(200).json({
         item: {
           id: item.id,
-          itemCode: item.itemCode,
+          code: item.code,
           name: item.name,
-          category: item.category,
-          sourceRow: item.sourceRow,
-          sourceKitchen: item.sourceKitchen,
-          timing: item.timing,
-          portion: item.portion,
-          choices: item.choices,
-          comboItems: item.comboItems,
-          gstRate: item.gstRate,
-          dailyLimit: item.dailyLimit,
-          sourceActive: item.sourceActive,
+          shortName: item.shortName,
+          categoryId: item.categoryId,
+          gstRateBp: item.gstRateBp,
+          isCombo: item.isCombo,
           isActive: item.isActive,
           outletPrices,
         },
