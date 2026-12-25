@@ -44,10 +44,6 @@
       "model": "MenuImport",
       "namespace": "public"
     },
-    "MenuImportRow": {
-      "model": "MenuImportRow",
-      "namespace": "public"
-    },
     "MenuItem": {
       "model": "MenuItem",
       "namespace": "public"
@@ -1082,13 +1078,11 @@
                 "on": {
                   "localFields": [
                     "id",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ],
                   "targetFields": [
                     "ticketId",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ]
@@ -1189,13 +1183,6 @@
                   "kind": "scalar"
                 }
               },
-              "orderId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "orderItemId": {
                 "nullable": false,
                 "type": {
@@ -1239,13 +1226,11 @@
                 "on": {
                   "localFields": [
                     "orderItemId",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ],
                   "targetFields": [
                     "id",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ]
@@ -1261,13 +1246,11 @@
                 "on": {
                   "localFields": [
                     "ticketId",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ],
                   "targetFields": [
                     "id",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ]
@@ -1285,9 +1268,6 @@
                 },
                 "id": {
                   "column": "id"
-                },
-                "orderId": {
-                  "column": "orderId"
                 },
                 "orderItemId": {
                   "column": "orderItemId"
@@ -1441,13 +1421,6 @@
                   "kind": "scalar"
                 }
               },
-              "outletId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "reportJson": {
                 "nullable": true,
                 "type": {
@@ -1490,41 +1463,6 @@
                   "model": "Staff",
                   "namespace": "public"
                 }
-              },
-              "outlet": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "outletId",
-                    "companyId"
-                  ],
-                  "targetFields": [
-                    "id",
-                    "companyId"
-                  ]
-                },
-                "to": {
-                  "model": "Outlet",
-                  "namespace": "public"
-                }
-              },
-              "rows": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id",
-                    "companyId"
-                  ],
-                  "targetFields": [
-                    "menuImportId",
-                    "companyId"
-                  ]
-                },
-                "to": {
-                  "model": "MenuImportRow",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -1547,155 +1485,12 @@
                 "id": {
                   "column": "id"
                 },
-                "outletId": {
-                  "column": "outletId"
-                },
                 "reportJson": {
                   "column": "reportJson"
                 }
               },
               "namespaceId": "public",
               "table": "MenuImport"
-            }
-          },
-          "MenuImportRow": {
-            "fields": {
-              "companyId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "menuImportId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "rawDataJson": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "reason": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "sourceActive": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "sourceCode": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "sourceKitchen": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "sourceRate": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "sourceRow": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "status": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "menuImport": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "menuImportId",
-                    "companyId"
-                  ],
-                  "targetFields": [
-                    "id",
-                    "companyId"
-                  ]
-                },
-                "to": {
-                  "model": "MenuImport",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "companyId": {
-                  "column": "companyId"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "menuImportId": {
-                  "column": "menuImportId"
-                },
-                "rawDataJson": {
-                  "column": "rawDataJson"
-                },
-                "reason": {
-                  "column": "reason"
-                },
-                "sourceActive": {
-                  "column": "sourceActive"
-                },
-                "sourceCode": {
-                  "column": "sourceCode"
-                },
-                "sourceKitchen": {
-                  "column": "sourceKitchen"
-                },
-                "sourceRate": {
-                  "column": "sourceRate"
-                },
-                "sourceRow": {
-                  "column": "sourceRow"
-                },
-                "status": {
-                  "column": "status"
-                }
-              },
-              "namespaceId": "public",
-              "table": "MenuImportRow"
             }
           },
           "MenuItem": {
@@ -1775,13 +1570,6 @@
               },
               "shortName": {
                 "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "sourceCode": {
-                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1936,9 +1724,6 @@
                 },
                 "shortName": {
                   "column": "shortName"
-                },
-                "sourceCode": {
-                  "column": "sourceCode"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -2539,13 +2324,11 @@
                 "on": {
                   "localFields": [
                     "id",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ],
                   "targetFields": [
                     "orderItemId",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ]
@@ -2835,23 +2618,6 @@
                 },
                 "to": {
                   "model": "BusinessDay",
-                  "namespace": "public"
-                }
-              },
-              "imports": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id",
-                    "companyId"
-                  ],
-                  "targetFields": [
-                    "outletId",
-                    "companyId"
-                  ]
-                },
-                "to": {
-                  "model": "MenuImport",
                   "namespace": "public"
                 }
               },
@@ -5161,14 +4927,6 @@
                 {
                   "columns": [
                     "id",
-                    "orderId",
-                    "outletId",
-                    "companyId"
-                  ]
-                },
-                {
-                  "columns": [
-                    "id",
                     "outletId",
                     "companyId"
                   ]
@@ -5195,11 +4953,6 @@
                     "expression": "autoincrement()",
                     "kind": "function"
                   },
-                  "nullable": false
-                },
-                "orderId": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
                   "nullable": false
                 },
                 "orderItemId": {
@@ -5231,12 +4984,11 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "KitchenTicketLine_orderItemId_orderId_outletId_company_94290d0a"
+                    "name": "KitchenTicketLine_orderItemId_outletId_companyId_idx_9311992f"
                   },
                   "source": {
                     "columns": [
                       "orderItemId",
-                      "orderId",
                       "outletId",
                       "companyId"
                     ],
@@ -5246,7 +4998,6 @@
                   "target": {
                     "columns": [
                       "id",
-                      "orderId",
                       "outletId",
                       "companyId"
                     ],
@@ -5256,12 +5007,11 @@
                 },
                 {
                   "index": {
-                    "name": "KitchenTicketLine_ticketId_orderId_outletId_companyId__223ba6bb"
+                    "name": "KitchenTicketLine_ticketId_outletId_companyId_idx_4b89d115"
                   },
                   "source": {
                     "columns": [
                       "ticketId",
-                      "orderId",
                       "outletId",
                       "companyId"
                     ],
@@ -5271,7 +5021,6 @@
                   "target": {
                     "columns": [
                       "id",
-                      "orderId",
                       "outletId",
                       "companyId"
                     ],
@@ -5284,12 +5033,11 @@
                 {
                   "columns": [
                     "orderItemId",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ],
-                  "name": "KitchenTicketLine_orderItemId_orderId_outletId_company_94290d0a",
-                  "prefix": "KitchenTicketLine_orderItemId_orderId_outletId_company",
+                  "name": "KitchenTicketLine_orderItemId_outletId_companyId_idx_9311992f",
+                  "prefix": "KitchenTicketLine_orderItemId_outletId_companyId_idx",
                   "unique": false
                 },
                 {
@@ -5303,12 +5051,11 @@
                 {
                   "columns": [
                     "ticketId",
-                    "orderId",
                     "outletId",
                     "companyId"
                   ],
-                  "name": "KitchenTicketLine_ticketId_orderId_outletId_companyId__223ba6bb",
-                  "prefix": "KitchenTicketLine_ticketId_orderId_outletId_companyId_",
+                  "name": "KitchenTicketLine_ticketId_outletId_companyId_idx_4b89d115",
+                  "prefix": "KitchenTicketLine_ticketId_outletId_companyId_idx",
                   "unique": false
                 }
               ],
@@ -5444,11 +5191,6 @@
                   },
                   "nullable": false
                 },
-                "outletId": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": true
-                },
                 "reportJson": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -5495,39 +5237,9 @@
                     "namespaceId": "public",
                     "tableName": "Staff"
                   }
-                },
-                {
-                  "index": {
-                    "name": "MenuImport_outletId_companyId_idx_914b2b3a"
-                  },
-                  "source": {
-                    "columns": [
-                      "outletId",
-                      "companyId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "MenuImport"
-                  },
-                  "target": {
-                    "columns": [
-                      "id",
-                      "companyId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Outlet"
-                  }
                 }
               ],
               "indexes": [
-                {
-                  "columns": [
-                    "companyId",
-                    "createdAt"
-                  ],
-                  "name": "MenuImport_companyId_createdAt_idx_5377e5d5",
-                  "prefix": "MenuImport_companyId_createdAt_idx",
-                  "unique": false
-                },
                 {
                   "columns": [
                     "companyId"
@@ -5544,15 +5256,6 @@
                   "name": "MenuImport_createdById_companyId_idx_e0bfe1e0",
                   "prefix": "MenuImport_createdById_companyId_idx",
                   "unique": false
-                },
-                {
-                  "columns": [
-                    "outletId",
-                    "companyId"
-                  ],
-                  "name": "MenuImport_outletId_companyId_idx_914b2b3a",
-                  "prefix": "MenuImport_outletId_companyId_idx",
-                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -5560,133 +5263,7 @@
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "id",
-                    "companyId"
-                  ]
-                }
-              ]
-            },
-            "MenuImportRow": {
-              "columns": {
-                "companyId": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
-                  "nullable": false
-                },
-                "menuImportId": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "rawDataJson": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "reason": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "sourceActive": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "sourceCode": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "sourceKitchen": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "sourceRate": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "sourceRow": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "status": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "MenuImportRow_menuImportId_companyId_idx_ac9f203d"
-                  },
-                  "source": {
-                    "columns": [
-                      "menuImportId",
-                      "companyId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "MenuImportRow"
-                  },
-                  "target": {
-                    "columns": [
-                      "id",
-                      "companyId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "MenuImport"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "companyId",
-                    "menuImportId"
-                  ],
-                  "name": "MenuImportRow_companyId_menuImportId_idx_7f207816",
-                  "prefix": "MenuImportRow_companyId_menuImportId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "menuImportId",
-                    "companyId"
-                  ],
-                  "name": "MenuImportRow_menuImportId_companyId_idx_ac9f203d",
-                  "prefix": "MenuImportRow_menuImportId_companyId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "menuImportId",
-                    "sourceRow"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "MenuItem": {
               "columns": {
@@ -5764,11 +5341,6 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "sourceCode": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -5844,15 +5416,6 @@
                   ],
                   "name": "MenuItem_companyId_idx_33acc5ed",
                   "prefix": "MenuItem_companyId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "companyId",
-                    "sourceCode"
-                  ],
-                  "name": "MenuItem_companyId_sourceCode_idx_ff5b7612",
-                  "prefix": "MenuItem_companyId_sourceCode_idx",
                   "unique": false
                 }
               ],
@@ -6476,14 +6039,6 @@
                 ]
               },
               "uniques": [
-                {
-                  "columns": [
-                    "id",
-                    "orderId",
-                    "outletId",
-                    "companyId"
-                  ]
-                },
                 {
                   "columns": [
                     "id",
@@ -7930,7 +7485,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b43a4900bcbbf113a1c85135549e637b39a5f5d5292cc01e6d018c464d1241a7"
+    "storageHash": "b7b6cb5577b80112b699e745a1229c7adf05d679c177c479917891f7f1b0c9ac"
   },
   "execution": {
     "executionHash": "243ca86ae8ae243a754a5ec149a1bfc4d78be05b348946b90bdc11dd39231c0a",
