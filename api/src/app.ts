@@ -1,23 +1,42 @@
 import express from "express";
+import path from "node:path";
+
 import authRouter from "./routes/auth.routes.js";
 import outletRouter from "./routes/outlets.routes.js";
 import orderRouter from "./routes/orders.routes.js";
+import menuRouter from "./routes/menu.js";
 
 const app = express();
 
-// JSON request body parser
 app.use(express.json());
 
-// Health check
 app.get("/health", (_req, res) => {
-    res.status(200).json({ status: "ok" });
+  res.status(200).json({
+    status: "ok",
+  });
 });
 
-// Authentication routes
 app.use("/auth", authRouter);
-
-// Protected outlet routes
 app.use("/outlets", outletRouter);
+app.use("/menu", menuRouter);
+
+// Explicitly enabled local development preview
+if (
+  process.env.NODE_ENV !== "production" &&
+  process.env.ENABLE_MENU_PREVIEW === "true"
+) {
+  app.get("/menu-preview", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+
+    res.sendFile(
+      path.resolve(
+        process.cwd(),
+        "public",
+        "menu-preview.html"
+      )
+    );
+  });
+}
 
 // BRD A.3 ke fixed address
 app.use("/api/v1/auth", authRouter);
